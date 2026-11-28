@@ -22,4 +22,5 @@ run rust       bash -c "rustc --edition 2024 -o '$tmp/rs' languages/rust/basics.
 run java       java languages/java/Basics.java
 run sql        python3 languages/sql/run.py languages/sql/basics.sql
 run bash       bash languages/bash/basics.sh
+run cpp        bash -c "g++ -std=c++23 -Wall -Wextra -Werror -o '$tmp/cpp' languages/cpp/basics.cpp && '$tmp/cpp'"
 exit $fail
