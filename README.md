@@ -2,10 +2,10 @@
 
 プログラミング言語ごとの「使えるコード」を保管し、最新の書き方を学ぶためのリポジトリです。人が読んでも、AI が探しても目的のファイルにすぐ届く構造にしています。
 
-![全言語の基本サンプルを検証スクリプトで実行し、9言語すべてが PASS になった画面](docs/images/verify-all-languages-pass.png)
+![全言語の基本サンプルを検証スクリプトで実行し、11言語すべてが PASS になった画面](docs/images/verify-all-languages-pass.png)
 
 ## 主な機能
-- 主要9言語の早見表（各言語フォルダの README.md）
+- 主要11言語の早見表（各言語フォルダの README.md）
 - そのまま実行できる基本サンプル（`basics.*`）。実行すると自己検証し、最後に `OK` を出力
 - 全サンプルを一括で確かめる検証スクリプト（`scripts/verify.sh`）
 - 小さな実用コードの置き場（`snippets/`）
@@ -22,6 +22,8 @@
 | SQL | 標準 SQL (SQLite) | [README](languages/sql/README.md) | [basics.sql](languages/sql/basics.sql) |
 | Bash | 5.x | [README](languages/bash/README.md) | [basics.sh](languages/bash/basics.sh) |
 | C++ | C++23 (GCC 13) | [README](languages/cpp/README.md) | [basics.cpp](languages/cpp/basics.cpp) |
+| C# | C# 14 / .NET 10 LTS | [README](languages/csharp/README.md) | [basics.cs](languages/csharp/basics.cs) |
+| Kotlin | 2.2 (JVM) | [README](languages/kotlin/README.md) | [basics.kt](languages/kotlin/basics.kt) |
 
 各サンプルは同じ10項目前後（変数、制御構文、コレクション、関数、型・クラス、エラー処理、その言語らしい新機能）をそろえているので、言語間で見比べられます。
 
@@ -35,7 +37,7 @@ flowchart LR
 ```
 
 ## 動作環境
-Python 3.13、Node.js 22、Go 1.24、Rust 1.97、Java 21、GCC 13 以上。TypeScript は `npx` で自動取得します（初回のみ通信が必要）。必要な言語だけ入っていれば、その言語のサンプルは単体で動きます。
+Python 3.13、Node.js 22、Go 1.24、Rust 1.97、Java 21、GCC 13、.NET 10、Kotlin 2.2 以上。TypeScript は `npx` で自動取得します（初回のみ通信が必要）。未導入の言語は検証時に SKIP と表示され、失敗扱いにはなりません。
 
 ## セットアップ
 1. リポジトリを取得します。
