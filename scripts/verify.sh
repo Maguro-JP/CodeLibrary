@@ -27,4 +27,21 @@ run bash       bash bash languages/bash/basics.sh
 run cpp        g++ bash -c "g++ -std=c++23 -Wall -Wextra -Werror -o '$tmp/cpp' languages/cpp/basics.cpp && '$tmp/cpp'"
 run csharp     dotnet bash -c "dotnet run languages/csharp/basics.cs"
 run kotlin     kotlinc bash -c "kotlinc languages/kotlin/basics.kt -include-runtime -d '$tmp/kt.jar' 2>/dev/null && java -jar '$tmp/kt.jar' 2>/dev/null"
+# snippets: 拡張子ごとの実行方法。未対応の拡張子はここに足す
+for f in snippets/*/*.*; do
+  [ -e "$f" ] || continue
+  case "$f" in
+    *.py) run "$f" python3 python3 "$f" ;;
+    *.js|*.mjs) run "$f" node node "$f" ;;
+    *.sh) run "$f" bash bash "$f" ;;
+    *.go) run "$f" go go run "$f" ;;
+    *.ts) run "$f" node node --experimental-strip-types "$f" ;;
+    *.rs) run "$f" rustc bash -c "rustc --edition 2024 -o '$tmp/snip' '$f' && '$tmp/snip'" ;;
+    *.cpp) run "$f" g++ bash -c "g++ -std=c++23 -Wall -Wextra -Werror -o '$tmp/snip' '$f' && '$tmp/snip'" ;;
+    *.java) run "$f" java java "$f" ;;
+    *.cs) run "$f" dotnet dotnet run "$f" ;;
+    *.md) ;;
+    *) echo "FAIL  $f (verify.sh に実行方法が未登録)"; fail=1 ;;
+  esac
+done
 exit $fail

@@ -1,4 +1,8 @@
-"""用途: 失敗しやすい処理（通信など）を、待ち時間を伸ばしながら再試行する。
+"""title: 指数バックオフ付きリトライデコレーター
+tags: retry, network, decorator
+version: Python 3.12+
+added: 2026-11-28
+用途: 失敗しやすい処理（通信など）を、待ち時間を伸ばしながら再試行する。
 使い方: @retry(times=3) を関数に付ける。単体実行で動作確認できる。"""
 import functools, time
 
