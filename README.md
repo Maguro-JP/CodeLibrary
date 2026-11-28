@@ -2,8 +2,6 @@
 
 プログラミング言語ごとの「使えるコード」を保管し、最新の書き方を学ぶためのリポジトリです。人が読んでも、AI が探しても目的のファイルにすぐ届く構造にしています。
 
-（GitHub 上のリポジトリ名は現在 `CordLibrary` です。clone 後のフォルダー名もこちらになります。）
-
 ![全言語の基本サンプルを検証スクリプトで実行し、8言語すべてが PASS になった画面](docs/images/verify-all-languages-pass.png)
 
 ## 主な機能
@@ -42,7 +40,7 @@ Python 3.13、Node.js 22、Go 1.24、Rust 1.97、Java 21 以上。TypeScript は
 1. リポジトリを取得します。
    ```bash
    git clone <このリポジトリの URL>
-   cd CordLibrary
+   cd CodeLibrary
    ```
 2. 全サンプルを検証します。
    ```bash

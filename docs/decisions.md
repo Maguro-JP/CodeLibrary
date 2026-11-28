@@ -6,4 +6,4 @@
 | 2026-11-28 | 1言語 = README（早見表）+ basics（実行可能サンプル）の2点セットにした | 読む用と動かす用を分けると、人も AI も目的のファイルに直接たどり着ける。章ごとの多ファイル分割は量が増えてから行う | CLAUDE.md の構成ルール |
 | 2026-11-28 | 検証は CI ではなくローカルの scripts/verify.sh にした | private リポジトリで Actions の枠を消費しないため | scripts/verify.sh |
 | 2026-11-28 | SQL は Python 標準の sqlite3 で実行する | 追加インストール無しで動くため。方言差は README に記載 | languages/sql/ |
-| 2026-11-28 | プロジェクト名の表記を「CodeLibrary」にした | 本来の意図は Code（コード）。リポジトリ名 CordLibrary は GitHub 側の設定で変更する | README.md の見出し、GitHub の Settings |
+| 2026-11-28 | プロジェクト名の表記を「CodeLibrary」にした | 本来の意図は Code（コード）。GitHub のリポジトリ名も CodeLibrary に変更済み | README.md の見出し、GitHub の Settings |
