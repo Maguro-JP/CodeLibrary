@@ -1,0 +1,8 @@
+# 決定記録
+
+| 日付 (JST) | 決めたこと | 理由 | 触る場所 |
+|---|---|---|---|
+| 2026-11-28 | 初期対象を Python / JavaScript / TypeScript / Go / Rust / Java / SQL / Bash の8つにした | 2026年時点で利用が多く、Web・バックエンド・システム・データ・自動化を一通り覆うため。C# / C++ / Kotlin / Swift は次の候補 | languages/, scripts/verify.sh, README.md |
+| 2026-11-28 | 1言語 = README（早見表）+ basics（実行可能サンプル）の2点セットにした | 読む用と動かす用を分けると、人も AI も目的のファイルに直接たどり着ける。章ごとの多ファイル分割は量が増えてから行う | CLAUDE.md の構成ルール |
+| 2026-11-28 | 検証は CI ではなくローカルの scripts/verify.sh にした | private リポジトリで Actions の枠を消費しないため | scripts/verify.sh |
+| 2026-11-28 | SQL は Python 標準の sqlite3 で実行する | 追加インストール無しで動くため。方言差は README に記載 | languages/sql/ |

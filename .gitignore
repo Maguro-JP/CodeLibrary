@@ -1,0 +1,6 @@
+.worklog/
+node_modules/
+__pycache__/
+*.class
+target/
+/tmp/
