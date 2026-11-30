@@ -1,6 +1,7 @@
 # CLAUDE.md
 
 ## 必ず最初に読むもの
+- .claude/skills/work-style/SKILL.md（作業を引き受けたら、最初に読む）
 - docs/decisions.md（決定と理由）
 - .worklog/ の最新ファイル（git 管理外。あれば）
 
