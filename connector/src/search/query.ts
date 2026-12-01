@@ -5,37 +5,37 @@ import { isLanguageId, type LanguageId } from "../types.ts";
 import { SYNONYM_GROUPS } from "./synonyms.ts";
 import { ASCII_RUN, normalizeText, tokenize, tokenizeTerms, type Term } from "./tokenize.ts";
 
-/** 言語を指す語（小文字にした、英数字のひとかたまり）。 */
-const LANGUAGE_ALIASES: Record<string, LanguageId> = {
-  python: "python",
-  python3: "python",
-  py: "python",
-  javascript: "javascript",
-  js: "javascript",
-  node: "javascript",
-  nodejs: "javascript",
-  "node.js": "javascript",
-  typescript: "typescript",
-  ts: "typescript",
-  go: "go",
-  golang: "go",
-  rust: "rust",
-  rs: "rust",
-  java: "java",
-  sql: "sql",
-  sqlite: "sql",
-  postgres: "sql",
-  postgresql: "sql",
-  mysql: "sql",
-  bash: "bash",
-  shell: "bash",
-  sh: "bash",
-  cpp: "cpp",
-  csharp: "csharp",
-  dotnet: "csharp",
-  kotlin: "kotlin",
-  kt: "kotlin",
-};
+/** 言語を指す語（小文字にした、英数字のひとかたまり）。Map にしてあるのは、constructor のような語を言語名と取り違えないため。 */
+const LANGUAGE_ALIASES = new Map<string, LanguageId>([
+  ["python", "python"],
+  ["python3", "python"],
+  ["py", "python"],
+  ["javascript", "javascript"],
+  ["js", "javascript"],
+  ["node", "javascript"],
+  ["nodejs", "javascript"],
+  ["node.js", "javascript"],
+  ["typescript", "typescript"],
+  ["ts", "typescript"],
+  ["go", "go"],
+  ["golang", "go"],
+  ["rust", "rust"],
+  ["rs", "rust"],
+  ["java", "java"],
+  ["sql", "sql"],
+  ["sqlite", "sql"],
+  ["postgres", "sql"],
+  ["postgresql", "sql"],
+  ["mysql", "sql"],
+  ["bash", "bash"],
+  ["shell", "bash"],
+  ["sh", "bash"],
+  ["cpp", "cpp"],
+  ["csharp", "csharp"],
+  ["dotnet", "csharp"],
+  ["kotlin", "kotlin"],
+  ["kt", "kotlin"],
+]);
 
 /** 言語を指す日本語の呼び名。長いものから先に見る（「ジャバスクリプト」を「ジャバ」と取り違えないため）。 */
 const JAPANESE_LANGUAGE_NAMES: readonly (readonly [string, LanguageId])[] = [
@@ -94,7 +94,7 @@ export function parseQuery(query: string): ParsedQuery {
   // 言語名は、分解する前の語全体で見分ける（JavaScript を java と script に分けてから見ると Java と取り違える）
   let withoutLanguages = normalized.replace(ASCII_RUN, (run) => {
     const word = run.toLowerCase();
-    const language = LANGUAGE_ALIASES[word] ?? (isLanguageId(word) ? word : undefined);
+    const language = LANGUAGE_ALIASES.get(word) ?? (isLanguageId(word) ? word : undefined);
     if (language === undefined) return run;
     languages.add(language);
     return " ";
@@ -105,24 +105,29 @@ export function parseQuery(query: string): ParsedQuery {
     withoutLanguages = withoutLanguages.replaceAll(name, " ");
   }
 
-  const terms: QueryTerm[] = [];
+  let terms: QueryTerm[] = [];
+  const dropped: QueryTerm[] = [];
   const seen = new Set<string>();
   for (const term of tokenizeTerms(withoutLanguages)) {
-    if (term.kind === "ascii" && ENGLISH_STOP_WORDS.has(term.raw.toLowerCase())) continue;
-    if (term.kind === "cjk" && term.tokens.every((token) => JAPANESE_STOP_TOKENS.has(token))) continue;
     const key = term.tokens.join(" ");
     if (seen.has(key)) continue;
     seen.add(key);
-    terms.push({ ...term, alternatives: [] });
+    const isStopWord =
+      (term.kind === "ascii" && ENGLISH_STOP_WORDS.has(term.raw.toLowerCase())) ||
+      (term.kind === "cjk" && term.tokens.every((token) => JAPANESE_STOP_TOKENS.has(token)));
+    (isStopWord ? dropped : terms).push({ ...term, alternatives: [] });
   }
+  // 「Kotlin when」「SQL WITH」のように、外した語しか残らない問いは、その語が題材そのもの。外さずに使う
+  if (terms.length === 0) terms = dropped;
 
   const weights = new Map<string, number>();
   for (const term of terms) for (const token of term.tokens) weights.set(token, 1);
 
   const haystack = normalized.toLowerCase();
+  const katakanaWords = new Set((normalized.match(KATAKANA_RUN) ?? []).map(trimLongVowel));
   const expansions: string[][] = [];
   for (const group of SYNONYM_GROUPS) {
-    const present = group.filter((word) => containsWord(haystack, word));
+    const present = group.filter((word) => containsWord(haystack, katakanaWords, word));
     if (present.length === 0) continue;
     const presentTokens = new Set(present.flatMap((word) => tokenize(word)));
     const expansionWords = group
@@ -138,7 +143,11 @@ export function parseQuery(query: string): ParsedQuery {
       // 言い換えで当たったことにするのは、英数字なら単独の語だけ、日本語ならその語を含む並びだけにする
       // （file-based のようにハイフンでつないだだけの語は、ふつうの英語なので言い換えを使う）
       const isIdentifier = term.kind === "ascii" && /[._:]|[a-z][A-Z]/.test(term.raw);
-      if (!isIdentifier && term.tokens.some((token) => presentTokens.has(token))) term.alternatives.push(...expansionWords);
+      // カタカナ語は、同義語と語全体が同じときだけ言い換えを使う（「パスワード」を「パス」の言い換えで当てない）
+      const matches = KATAKANA_ONLY.test(term.raw)
+        ? present.some((word) => trimLongVowel(word) === trimLongVowel(term.raw))
+        : term.tokens.some((token) => presentTokens.has(token));
+      if (!isIdentifier && matches) term.alternatives.push(...expansionWords);
     }
   }
 
@@ -153,11 +162,25 @@ export function parseQuery(query: string): ParsedQuery {
   return { terms, weights, languages: [...languages] };
 }
 
-/** 問いに語が含まれるか。英数字の語は単語の境界で、日本語の語は部分一致で見る。 */
-function containsWord(haystack: string, word: string): boolean {
+const KATAKANA_RUN = /[\p{Script=Katakana}ー]+/gu;
+const KATAKANA_ONLY = /^[\p{Script=Katakana}ー]+$/u;
+
+/** 語尾の長音を外す（サーバー と サーバ を同じ語として扱うため）。 */
+function trimLongVowel(word: string): string {
+  return word.replace(/ー+$/, "");
+}
+
+/**
+ * 問いに語が含まれるか。
+ * - 英数字の語: 単語の境界で見る
+ * - カタカナだけの語: 問いの中のカタカナ語と、語全体が同じときだけ（「グループ」の中の「ループ」を拾わない）
+ * - それ以外の日本語: 部分一致（「排他制御」の中の「排他」を拾う）
+ */
+function containsWord(haystack: string, katakanaWords: Set<string>, word: string): boolean {
   const needle = word.toLowerCase();
   if (/^[a-z0-9 ]+$/.test(needle)) {
     return new RegExp(`(?<![a-z0-9])${needle.replace(/ /g, "[ _-]?")}(?![a-z0-9])`).test(haystack);
   }
+  if (KATAKANA_ONLY.test(word)) return katakanaWords.has(trimLongVowel(word));
   return haystack.includes(needle);
 }

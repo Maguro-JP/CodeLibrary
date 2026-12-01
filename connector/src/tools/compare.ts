@@ -6,7 +6,7 @@ import { renderDoc } from "../render/markdown.ts";
 import type { Engine } from "../search/engine.ts";
 import { LANGUAGE_IDS } from "../types.ts";
 import type { Doc, LanguageId } from "../types.ts";
-import { jsonResult, languageNameOf, READ_ONLY_ANNOTATIONS, responseFormatSchema, textResult, toJsonDoc } from "./shared.ts";
+import { errorResult, jsonResult, languageNameOf, READ_ONLY_ANNOTATIONS, responseFormatSchema, textResult, toJsonDoc } from "./shared.ts";
 
 const DESCRIPTION = `1つの題材について、言語ごとの書き方を並べて返します（例: エラー処理、null の扱い、パターンマッチ、型推論）。
 
@@ -38,6 +38,9 @@ export function registerCompareTool(server: McpServer, engine: Engine): void {
     { title: "CodeLibrary で言語を比較", description: DESCRIPTION, inputSchema, annotations: READ_ONLY_ANNOTATIONS },
     async ({ query, languages, response_format }) => {
       const targets = [...new Set(languages ?? LANGUAGE_IDS)];
+      if (targets.length < 2) {
+        return errorResult('比べる言語は、違うものを2つ以上指定してください（例: languages=["go", "rust"]）。1つの言語だけを調べるなら codelibrary_search を使います。');
+      }
       const comparison: Comparison = { matched: [], unmatched: [] };
       for (const language of targets) {
         const result = engine.search({ query, language, kinds: null, limit: 1, offset: 0 });

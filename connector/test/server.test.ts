@@ -89,6 +89,27 @@ test("search: 蔵書に無い話題には「見つからない」と返し、次
   assert.equal(data["total"], 0);
 });
 
+test("search: 蔵書に無いカタカナ語を、似た語の文書で「答えられる」としない", async () => {
+  for (const query of ["パスワード", "クラスター", "リストア", "ロードマップ", "プロファイル", "グループウェア", "チェックリスト", "バイパス", "スクリーン", "インターン"]) {
+    const { data } = await call("codelibrary_search", { query, response_format: "json" });
+    assert.equal(data["answerable"], false, query);
+  }
+});
+
+test("search: 言語のキーワードや constructor だけの問いにも答える。件数以上の offset は、そう伝える", async () => {
+  const when = (await call("codelibrary_search", { query: "Kotlin when", response_format: "json" })).data;
+  assert.equal(when["answerable"], true);
+  assert.ok((when["hits"] as Record<string, unknown>[]).every((hit) => hit["language"] === "kotlin"));
+  const ctor = (await call("codelibrary_search", { query: "class constructor", response_format: "json" })).data;
+  assert.equal(ctor["answerable"], true);
+  assert.deepEqual(ctor["detected_languages"], []);
+  const beyond = (await call("codelibrary_search", { query: "class", offset: 500 })).text;
+  assert.match(beyond, /offset=500 はその件数以上/);
+  assert.match((await call("codelibrary_list", { language: "rust", offset: 9999 })).text, /offset=9999 はその件数以上/);
+  const same = await call("codelibrary_compare", { query: "エラー処理", languages: ["go", "go"] });
+  assert.equal(same.isError, true, "同じ言語を2つ並べても比較にならない");
+});
+
 test("search: ページ分けは、続きの位置を返し、次のページは別の文書になる", async () => {
   const first = (await call("codelibrary_search", { query: "型推論", limit: 2, response_format: "json" })).data;
   assert.equal(first["has_more"], true);

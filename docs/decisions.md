@@ -26,3 +26,7 @@
 | 2026-12-01 | 評価セットを3つに分けた（作った本人の queries.json、別作者の holdout.json、調整に使わない holdout2.json） | 自分で書いた問いだけで測ると 100% と出て、実力を見誤ったため。実力は holdout2.json の値で言う | connector/eval/、connector/src/eval/thresholds.ts |
 | 2026-12-01 | verify.sh は python3.13、python3.12、python3 の順に新しい版を使う | 既定の python3 が 3.11 の環境で、基本サンプル（3.12 以降の書き方）が失敗したため | scripts/verify.sh の PY |
 | 2026-12-01 | コネクタの公開（デプロイ）と認証の方式は未決定。決まるまで外に公開しない | 公開、認証、費用は人が決めることのため。選択肢は docs/connector/design.md | connector/src/http.ts |
+| 2026-12-01 | カタカナ語は、同義語と語全体が同じときだけ言い換えを使い、文書の1つのカタカナ語に含まれるときだけ当たりとする | 独立レビューで、「パスワード」が「パス」の言い換えで当たり、無関係なコードを答えとして返すことが分かったため。選ばなかった案: 2文字組が全部そろえば当たりとする（散らばった2文字組でも成り立つ） | connector/src/search/query.ts の containsWord、engine.ts の matchOf |
+| 2026-12-01 | 手がかりにならない語を外した結果、語が1つも残らない問いは、外さずに使う | 「Kotlin when」「SQL WITH」のように、言語のキーワードが題材そのものの問いに答えるため | connector/src/search/query.ts の parseQuery |
+| 2026-12-01 | 確認用の評価セット（holdout2.json）は、問いごとの結果を表示しない | 外れた問いの中身が見えると、調整に使ってしまうため | connector/src/eval/run-eval.ts の CONFIRMATION_ONLY |
+| 2026-12-01 | スニペットの拡張子は言語ごとに決め、合わないものは載せない。TypeScript のスニペットも型検査を通してから実行する | 拡張子で実行方法が決まるため、言語と食い違うと、別の言語で確かめたコードが載る | connector/src/extract/build-corpus.ts の SNIPPET_EXTENSIONS、scripts/verify.sh |

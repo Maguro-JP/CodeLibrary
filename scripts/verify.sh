@@ -50,7 +50,7 @@ for f in snippets/*/*.*; do
     *.js|*.mjs) run "$f" node node "$f" ;;
     *.sh) run "$f" bash bash "$f" ;;
     *.go) run "$f" go go run "$f" ;;
-    *.ts) run "$f" node node --experimental-strip-types "$f" ;;
+    *.ts) run "$f" npx bash -c "npx --yes -p typescript@6 tsc --strict --target es2022 --module nodenext --outDir '$tmp/snip-ts' '$f' && node '$tmp/snip-ts/$(basename "${f%.ts}").js'" ;;
     *.rs) run "$f" rustc bash -c "rustc --edition 2024 -o '$tmp/snip' '$f' && '$tmp/snip'" ;;
     *.cpp) run "$f" g++ bash -c "g++ -std=c++23 -Wall -Wextra -Werror -o '$tmp/snip' '$f' && '$tmp/snip'" ;;
     *.java) run "$f" java java "$f" ;;

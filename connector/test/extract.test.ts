@@ -123,7 +123,7 @@ function makeFixtureRepo(): { root: string; ledger: Ledger } {
   write("snippets/go/sample.go", "// title: T\n// tags: a\n// version: V\n// added: 2026-12-01\n// 用途: U\n// 使い方: H\n", true);
   for (const language of LANGUAGE_IDS) {
     const ids = ["cheatsheet/ユニオン型", "cheatsheet/マップ", "pitfall/1", "note/1", "basics/1", ...(language === "go" ? ["snippet/sample"] : [])];
-    write(`languages/${language}/search-terms.json`, JSON.stringify(Object.fromEntries(ids.map((id) => [`${language}/${id}`, ["言葉1", "言葉2", "言葉3"]]))), false);
+    write(`languages/${language}/search-terms.json`, JSON.stringify(Object.fromEntries(ids.map((id) => [`${language}/${id}`, ["言葉1", "言葉2", "言葉3", "言葉4", "言葉5"]]))), false);
   }
   write("snippets/README.md", "# snippets\n", false);
   mkdirSync(join(root, "connector"), { recursive: true });

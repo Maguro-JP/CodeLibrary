@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { readLedger, sha256Hex, type Ledger } from "../ledger.ts";
 import { DOC_KINDS, isLanguageId, LANGUAGE_IDS } from "../types.ts";
-import type { Corpus, Doc, DocKind, LanguageInfo, Verification } from "../types.ts";
+import type { Corpus, Doc, DocKind, LanguageId, LanguageInfo, Verification } from "../types.ts";
 import { extractBasics } from "./basics.ts";
 import { extractReadme } from "./readme.ts";
 import { extractSnippet } from "./snippet.ts";
@@ -15,7 +15,22 @@ import { extractSnippet } from "./snippet.ts";
 const SEARCH_TERMS_FILE = "search-terms.json";
 
 /** 文書1件に必要な「探すときの言葉」の数（基本サンプルのファイル全体は除く）。 */
-const MIN_SEARCH_TERMS = 3;
+const MIN_SEARCH_TERMS = 5;
+
+/** 言語ごとの、スニペットに使える拡張子。scripts/verify.sh は拡張子で実行方法を決めるので、言語と合わないものは載せない。 */
+const SNIPPET_EXTENSIONS: Record<LanguageId, readonly string[]> = {
+  python: ["py"],
+  javascript: ["js", "mjs"],
+  typescript: ["ts"],
+  go: ["go"],
+  rust: ["rs"],
+  java: ["java"],
+  sql: ["sql"],
+  bash: ["sh"],
+  cpp: ["cpp"],
+  csharp: ["cs"],
+  kotlin: ["kt"],
+};
 
 export interface BuildResult {
   corpus: Corpus;
@@ -27,6 +42,14 @@ export function buildCorpus(repoRoot: string): BuildResult {
   const docs: Doc[] = [];
   const infos: Omit<LanguageInfo, "counts">[] = [];
   const ledger = readLedger(repoRoot);
+
+  // 新しい言語のフォルダーを足しただけでは載らない。黙って無視せず、直す場所を知らせる
+  const languagesRoot = join(repoRoot, "languages");
+  for (const entry of existsSync(languagesRoot) ? readdirSync(languagesRoot) : []) {
+    if (statSync(join(languagesRoot, entry)).isDirectory() && !isLanguageId(entry)) {
+      problems.push(`languages/${entry}/ は、コネクタがまだ知らない言語です。connector/src/types.ts の LANGUAGE_IDS、src/search/query.ts の言語名、src/render/labels.ts の FENCE に足してください`);
+    }
+  }
 
   for (const language of LANGUAGE_IDS) {
     const directory = `languages/${language}`;
@@ -74,6 +97,11 @@ export function buildCorpus(repoRoot: string): BuildResult {
     for (const file of readdirSync(join(snippetsRoot, directory)).sort()) {
       if (file.endsWith(".md")) continue;
       const snippetPath = `snippets/${directory}/${file}`;
+      const extension = file.includes(".") ? file.slice(file.lastIndexOf(".") + 1) : "";
+      if (!SNIPPET_EXTENSIONS[directory].includes(extension)) {
+        problems.push(`${snippetPath} の拡張子は、${directory} のスニペットに使えません（使えるのは ${SNIPPET_EXTENSIONS[directory].join("、")}）`);
+        continue;
+      }
       const verification = verify(repoRoot, snippetPath, ledger, problems);
       if (!verification) continue;
       const snippet = extractSnippet({

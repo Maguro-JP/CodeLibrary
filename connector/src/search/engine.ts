@@ -4,7 +4,7 @@
  */
 import type { Corpus, Doc, DocKind, LanguageId } from "../types.ts";
 import { parseQuery, type QueryTerm } from "./query.ts";
-import { tokenize } from "./tokenize.ts";
+import { normalizeText, tokenize } from "./tokenize.ts";
 
 export interface SearchOptions {
   query: string;
@@ -85,6 +85,8 @@ interface IndexedDoc {
   lengths: Record<Field, number>;
   /** どの項目かを問わず、この文書に現れるトークン。 */
   vocabulary: Set<string>;
+  /** この文書に現れるカタカナ語（ひと続きの並び。語尾の長音は外す）。 */
+  katakanaWords: string[];
 }
 
 const KATAKANA_WORD = /^[\p{Script=Katakana}ー]+$/u;
@@ -140,12 +142,10 @@ export function createEngine(corpus: Corpus): Engine {
   const matchOf = (entry: IndexedDoc, weighted: WeightedTerm): number => {
     if (weighted.term.alternatives.some((tokens) => tokens.every((token) => entry.vocabulary.has(token)))) return 1;
     if (KATAKANA_WORD.test(weighted.term.raw)) {
-      // カタカナ語は、2文字組が一部だけ合っても別の語のことが多い（ライフタイム と ランタイム）。
-      // 語全体か、2文字組の全部（＝その語を含む、より長い語）が文書にあるときだけ当たりとする
-      const { tokens } = weighted.term;
-      const pairs = tokens.length > 1 ? tokens.slice(0, -1) : tokens;
-      const whole = tokens[tokens.length - 1] ?? "";
-      return entry.vocabulary.has(whole) || pairs.every((token) => entry.vocabulary.has(token)) ? 1 : 0;
+      // カタカナ語は、2文字組が合っても別の語のことが多い（ライフタイム と ランタイム、スクリーン と クリーン）。
+      // 文書の中の1つのカタカナ語が、問いの語をそのまま含むときだけ当たりとする
+      const word = weighted.term.raw.replace(/ー+$/, "");
+      return entry.katakanaWords.some((candidate) => candidate.includes(word)) ? 1 : 0;
     }
     let matched = 0;
     let total = 0;
@@ -262,5 +262,7 @@ function indexDoc(doc: Doc): IndexedDoc {
     frequencies[field] = counts;
     lengths[field] = tokens.length;
   }
-  return { doc, frequencies, lengths, vocabulary };
+  const katakanaRuns = normalizeText(Object.values(texts).join(" ")).match(/[\p{Script=Katakana}ー]{2,}/gu) ?? [];
+  const katakanaWords = [...new Set(katakanaRuns.map((word) => word.replace(/ー+$/, "")))];
+  return { doc, frequencies, lengths, vocabulary, katakanaWords };
 }

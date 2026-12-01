@@ -63,6 +63,7 @@ export function registerSearchTool(server: McpServer, engine: Engine): void {
 
 function render(engine: Engine, query: string, result: SearchResult, hits: SearchHit[], offset: number, withCode: boolean, format: string): string {
   if (format === "json") return JSON.stringify(toJson(query, result, hits, offset, withCode), null, 2);
+  if (hits.length === 0) return `「${query}」の結果は ${result.total} 件です。offset=${offset} はその件数以上なので、返すものがありません。offset=0 から取り直してください。`;
   const parts = [`# 「${query}」の検索結果（${result.total} 件中 ${offset + 1}〜${offset + hits.length} 件目）`];
   const codeIndex = codeHitIndex(hits, offset, withCode);
   hits.forEach((hit, index) => {
