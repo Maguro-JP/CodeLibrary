@@ -32,7 +32,7 @@ export function extractSnippet(input: SnippetInput): SnippetExtraction {
   for (const line of lines.slice(0, HEADER_LINES)) {
     // コメント記号（//、#、--、*、"""）を外してから「キー: 値」を読む
     const text = line.replace(/^\s*(?:\/\/|#|--|\*|\/\*|""")\s?/, "").trim();
-    const match = /^(title|tags|version|added|用途|使い方):\s*(.+)$/.exec(text);
+    const match = text.match(/^(title|tags|version|added|用途|使い方):\s*(.+)$/);
     const key = match?.[1] as MetadataKey | undefined;
     // 値の末尾に付いたコメントの閉じ記号（"""、*/）は値に含めない
     const value = (match?.[2] ?? "").replace(/\s*(?:"""|\*\/)\s*$/, "").trim();

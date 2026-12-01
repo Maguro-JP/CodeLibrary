@@ -25,9 +25,9 @@ export function firstSentence(text: string, maxLength = 48): string {
  * 1行目より浅い行（関数を閉じる括弧など）は、持っている字下げだけを取り除く。
  */
 export function dedent(lines: string[]): string[] {
-  const indent = /^[ \t]*/.exec(lines[0] ?? "")?.[0].length ?? 0;
+  const indent = (lines[0] ?? "").match(/^[ \t]*/)?.[0].length ?? 0;
   return lines.map((line) => {
-    const own = /^[ \t]*/.exec(line)?.[0].length ?? 0;
+    const own = line.match(/^[ \t]*/)?.[0].length ?? 0;
     return line.slice(Math.min(indent, own));
   });
 }

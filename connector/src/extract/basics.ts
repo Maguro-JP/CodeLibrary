@@ -47,7 +47,7 @@ export function extractBasics(input: BasicsInput): BasicsExtraction {
 
   const markers: { index: number; number: number; title: string }[] = [];
   lines.forEach((line, index) => {
-    const match = SECTION_MARKER.exec(line);
+    const match = line.match(SECTION_MARKER);
     if (match) markers.push({ index, number: Number(match[1]), title: match[2] ?? "" });
   });
 

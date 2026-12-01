@@ -65,11 +65,11 @@ export function extractReadme(language: LanguageId, markdown: string, sourcePath
 
     if (heading === "") {
       // 冒頭の概要。「- 対象: … / 実行: `コマンド`」と「- 用途: …」の2行
-      const target = /^- 対象:\s*(.+?)\s*\/\s*実行:\s*(.+)$/.exec(text);
-      const use = /^- 用途:\s*(.+)$/.exec(text);
+      const target = text.match(/^- 対象:\s*(.+?)\s*\/\s*実行:\s*(.+)$/);
+      const use = text.match(/^- 用途:\s*(.+)$/);
       if (target) {
         version = target[1] ?? "";
-        const command = /^`([^`]+)`\s*(.*)$/.exec(target[2] ?? "");
+        const command = (target[2] ?? "").match(/^`([^`]+)`\s*(.*)$/);
         run = command?.[1] ?? "";
         runNote = (command?.[2] ?? "").replace(/^[（(]/, "").replace(/[）)]$/, "");
         if (run === "") problems.push(`${at(index)} 実行コマンドは \`…\` で囲んで書きます`);
