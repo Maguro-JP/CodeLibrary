@@ -533,8 +533,8 @@ OK
 (2) 公式 SDK のクライアントを門番つきハンドラーに直結する（`node client-check.ts`）。クライアントの通信を横取りして、外に出さずに門番へ渡しています。
 
 ```text
-A) 正しいトークン（従来の世代）: 接続できた / ツール 4 個 / 交渉した版 2025-11-25 / search の先頭: # 「Python リトライ」の検索結果（1 件中 1〜1 件目） ## 1. 指数バックオフ付きリトライデコレーター 
-A2) 正しいトークン（新しい世代を交渉）: 接続できた / ツール 4 個 / 交渉した版 2026-07-28 / search の先頭: # 「Python リトライ」の検索結果（1 件中 1〜1 件目） ## 1. 指数バックオフ付きリトライデコレーター 
+A) 正しいトークン（従来の世代）: 接続できた / ツール 4 個 / 交渉した版 2025-11-25 / search の先頭: # 「Python リトライ」の検索結果（1 件中 1〜1 件目） ## 1. 指数バックオフ付きリトライデコレーター
+A2) 正しいトークン（新しい世代を交渉）: 接続できた / ツール 4 個 / 交渉した版 2026-07-28 / search の先頭: # 「Python リトライ」の検索結果（1 件中 1〜1 件目） ## 1. 指数バックオフ付きリトライデコレーター
 B2) トークンなし（新しい世代を交渉）: 接続できない -> SdkHttpError: Version negotiation failed: the server requires authorization (HTTP 401)
 B) トークンなし: 接続できない -> SdkHttpError: Error POSTing to endpoint: {"error":"invalid_token","error_description":"Missing Authorization header"}
 C) 違うトークン: 接続できない -> SdkHttpError: Error POSTing to endpoint: {"error":"invalid_token","error_description":"Invalid token"}
