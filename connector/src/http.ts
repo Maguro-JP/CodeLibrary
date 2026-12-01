@@ -1,0 +1,10 @@
+/**
+ * 用途: HTTP（Streamable HTTP）でつなぐための入口。web 標準の Request を受けて Response を返す。
+ * 使い方: handler.fetch(request) を、ホスティング先の関数から呼ぶ。
+ * 注意: ここでは認証をしていない。外に公開するときは、この手前で認証を確かめること。
+ */
+import { createMcpHandler } from "@modelcontextprotocol/server";
+import { defaultEngine } from "./corpus.ts";
+import { createServerFor } from "./server.ts";
+
+export const handler = createMcpHandler(() => createServerFor(defaultEngine));

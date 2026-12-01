@@ -1,0 +1,122 @@
+/** codelibrary_search: 問いに合う文書を探す。最上位の1件はコードごと返すので、多くの場合は1回の呼び出しで足りる。 */
+import type { McpServer } from "@modelcontextprotocol/server";
+import * as z from "zod/v4";
+import { CHARACTER_LIMIT } from "../constants.ts";
+import { KIND_LABEL } from "../render/labels.ts";
+import { renderDoc } from "../render/markdown.ts";
+import type { Engine, SearchHit, SearchResult } from "../search/engine.ts";
+import { DOC_KINDS, LANGUAGE_IDS } from "../types.ts";
+import { jsonResult, languageNameOf, READ_ONLY_ANNOTATIONS, responseFormatSchema, textResult, toJsonDoc } from "./shared.ts";
+
+const DESCRIPTION = `プログラミング言語の書き方・つまずきやすい点・実行して確かめたコードを、蔵書から探します。
+
+返すもの: 関連の高い順の文書。最上位の1件はコードの全文つき（実行して確かめた日と処理系の版も付く）。2件目以降は要約と id だけで、全文は codelibrary_get で取れます。
+当たる内容が無いときは「該当なし」と返します（ライブラリやフレームワーク固有の文書は蔵書にありません）。
+
+問いの書き方: 日本語でも英語でも、API 名（os.Root、Object.groupBy）でも構いません。言語名を入れると、その言語に絞られます。
+例:
+  - 「Python リトライ 指数バックオフ」
+  - "Go safe file access path traversal"
+  - 「Kotlin の sealed interface と when の網羅性」
+言語どうしを見比べたいときは codelibrary_compare、何があるかを眺めたいときは codelibrary_list を使います。`;
+
+const inputSchema = z.strictObject({
+  query: z.string().trim().min(1).max(300).describe("探したい内容。日本語、英語、API 名のどれでもよい。言語名を入れるとその言語に絞られる"),
+  language: z.enum(LANGUAGE_IDS).optional().describe("この言語だけに絞る（省略すると、問いの中の言語名から判断する）"),
+  kinds: z
+    .array(z.enum(DOC_KINDS))
+    .min(1)
+    .max(DOC_KINDS.length)
+    .optional()
+    .describe("文書の種類で絞る。cheatsheet=早見表、pitfall=つまずきやすい点、note=メモ、basics=基本サンプル、snippet=スニペット"),
+  limit: z.number().int().min(1).max(10).default(5).describe("返す件数の上限"),
+  offset: z.number().int().min(0).default(0).describe("読み飛ばす件数（続きを取るときに使う）"),
+  include_code: z.boolean().default(true).describe("最上位の1件にコードの全文を付けるか。要約だけでよければ false"),
+  response_format: responseFormatSchema,
+});
+
+export function registerSearchTool(server: McpServer, engine: Engine): void {
+  server.registerTool(
+    "codelibrary_search",
+    { title: "CodeLibrary を検索", description: DESCRIPTION, inputSchema, annotations: READ_ONLY_ANNOTATIONS },
+    async ({ query, language, kinds, limit, offset, include_code, response_format }) => {
+      const result = engine.search({ query, language: language ?? null, kinds: kinds ?? null, limit, offset });
+      if (!result.answerable) return response_format === "json" ? jsonResult(toJson(query, result, [], offset, false)) : textResult(renderNoAnswer(engine, query, result));
+
+      // 上限を超えるときは、文を切らずに件数を減らす。1件でも超えるなら、コードを外して要約だけにする
+      let hits = result.hits;
+      let withCode = include_code;
+      let text = render(engine, query, result, hits, offset, withCode, response_format);
+      while (text.length > CHARACTER_LIMIT && hits.length > 1) {
+        hits = hits.slice(0, Math.ceil(hits.length / 2));
+        text = render(engine, query, result, hits, offset, withCode, response_format);
+      }
+      if (text.length > CHARACTER_LIMIT && withCode) {
+        withCode = false;
+        text = render(engine, query, result, hits, offset, withCode, response_format);
+      }
+      return response_format === "json" ? jsonResult(toJson(query, result, hits, offset, withCode)) : textResult(text);
+    },
+  );
+}
+
+function render(engine: Engine, query: string, result: SearchResult, hits: SearchHit[], offset: number, withCode: boolean, format: string): string {
+  if (format === "json") return JSON.stringify(toJson(query, result, hits, offset, withCode), null, 2);
+  const parts = [`# 「${query}」の検索結果（${result.total} 件中 ${offset + 1}〜${offset + hits.length} 件目）`];
+  hits.forEach((hit, index) => {
+    parts.push(
+      renderDoc(hit.doc, {
+        languageName: languageNameOf(engine.corpus, hit.doc.language),
+        includeCode: withCode && offset + index === 0,
+        maxCodeLines: null,
+        headingPrefix: `${offset + index + 1}. `,
+      }),
+    );
+  });
+  const nextOffset = offset + hits.length;
+  if (result.total > nextOffset) parts.push(`続きがあります: 同じ問いに offset=${nextOffset} を付けて呼ぶと、次の結果を返します。`);
+  return parts.join("\n\n");
+}
+
+function renderNoAnswer(engine: Engine, query: string, result: SearchResult): string {
+  const languages = engine.corpus.languages.map((info) => info.name).join("、");
+  const lines = [
+    `# 「${query}」に当たる内容は、この蔵書にありません`,
+    "",
+    `この蔵書にあるのは、${languages} の早見表・つまずきやすい点・基本サンプル・スニペットです。ライブラリやフレームワーク固有の文書は含みません。`,
+    "次の手:",
+    "- 言語名や API 名を足す、別の言い方にする、などして検索し直す",
+    "- codelibrary_list で、蔵書にある内容の一覧を見る",
+    "- 蔵書の対象外なら、別の情報源を使う",
+  ];
+  if (result.hits.length > 0) {
+    lines.push("", "近いが、当たりとは言えない候補（確かめずに答えの根拠にしないでください）:");
+    for (const { doc } of result.hits) {
+      lines.push(`- \`${doc.id}\` ${doc.title}（${languageNameOf(engine.corpus, doc.language)} / ${KIND_LABEL[doc.kind]}）`);
+    }
+  }
+  return lines.join("\n");
+}
+
+function toJson(query: string, result: SearchResult, hits: SearchHit[], offset: number, withCode: boolean): Record<string, unknown> {
+  const nextOffset = offset + hits.length;
+  const hasMore = result.answerable && result.total > nextOffset;
+  const toHit = (hit: SearchHit, index: number): Record<string, unknown> => ({
+    ...toJsonDoc(hit.doc, result.answerable && withCode && offset + index === 0),
+    score: Number(hit.score.toFixed(3)),
+    coverage: Number(hit.coverage.toFixed(2)),
+  });
+  return {
+    query,
+    answerable: result.answerable,
+    detected_languages: result.detectedLanguages,
+    total: result.answerable ? result.total : 0,
+    count: result.answerable ? hits.length : 0,
+    offset,
+    has_more: hasMore,
+    ...(hasMore ? { next_offset: nextOffset } : {}),
+    hits: result.answerable ? hits.map(toHit) : [],
+    // 当たりとは言えない候補。答えの根拠にしないこと
+    weak_candidates: result.answerable ? [] : result.hits.map(toHit),
+  };
+}
