@@ -121,6 +121,10 @@ function makeFixtureRepo(): { root: string; ledger: Ledger } {
     write(`languages/${language}/basics.txt`, "// 1. Section\nOK\n", true);
   }
   write("snippets/go/sample.go", "// title: T\n// tags: a\n// version: V\n// added: 2026-12-01\n// 用途: U\n// 使い方: H\n", true);
+  for (const language of LANGUAGE_IDS) {
+    const ids = ["cheatsheet/ユニオン型", "cheatsheet/マップ", "pitfall/1", "note/1", "basics/1", ...(language === "go" ? ["snippet/sample"] : [])];
+    write(`languages/${language}/search-terms.json`, JSON.stringify(Object.fromEntries(ids.map((id) => [`${language}/${id}`, ["言葉1", "言葉2", "言葉3"]]))), false);
+  }
   write("snippets/README.md", "# snippets\n", false);
   mkdirSync(join(root, "connector"), { recursive: true });
   writeFileSync(join(root, LEDGER_PATH), serializeLedger(ledger));
@@ -139,6 +143,12 @@ test("蔵書: 検証台帳と一致するコードだけが載る", () => {
     // 検証のあとで内容を変えると、索引は作れない
     writeFileSync(join(root, "snippets/go/sample.go"), "// changed\n");
     assert.match(buildCorpus(root).problems.join("\n"), /snippets\/go\/sample\.go は検証したあとに変更されています/);
+
+    // 探すときの言葉が、実在しない文書を指していても、足りなくても、索引は作れない
+    writeFileSync(join(root, "languages/sql/search-terms.json"), JSON.stringify({ "sql/cheatsheet/無い文書": ["言葉"], "sql/pitfall/1": ["言葉1"] }));
+    const termProblems = buildCorpus(root).problems.join("\n");
+    assert.match(termProblems, /search-terms\.json の「sql\/cheatsheet\/無い文書」に当たる文書が、この言語にありません/);
+    assert.match(termProblems, /sql\/pitfall\/1 の「探すときの言葉」が足りません/);
 
     // 台帳に記録が無いファイルも、索引は作れない
     delete ledger.files["languages/rust/basics.txt"];

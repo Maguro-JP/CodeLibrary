@@ -66,6 +66,7 @@ export function extractSnippet(input: SnippetInput): SnippetExtraction {
       codeIsExcerpt: false,
       parentId: "",
       tags: (metadata.get("tags") ?? "").split(",").map((tag) => tag.trim()).filter((tag) => tag !== ""),
+      searchTerms: [],
       version: metadata.get("version") ?? "",
       added,
       sourcePath,

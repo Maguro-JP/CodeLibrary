@@ -76,10 +76,10 @@ test("search: JSON では、同じ内容が構造化データとテキストの�
   assert.match(String((hits[0]?.["verification"] as Record<string, unknown>)["toolchain"]), /^go version go1\./);
 });
 
-test("search: 蔵書に無い話題には「ありません」と返し、次の手を示す", async () => {
+test("search: 蔵書に無い話題には「見つからない」と返し、次の手を示す", async () => {
   const { text, isError } = await call("codelibrary_search", { query: "Kubernetes の Ingress 設定" });
   assert.equal(isError, false);
-  assert.match(text, /に当たる内容は、この蔵書にありません/);
+  assert.match(text, /に、はっきり当たる内容は見つかりませんでした/);
   assert.match(text, /codelibrary_list/);
   assert.doesNotMatch(text, /```/, "当たりでない候補のコードは載せない");
 

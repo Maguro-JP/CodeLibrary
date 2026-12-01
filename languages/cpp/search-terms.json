@@ -1,0 +1,220 @@
+{
+  "cpp/basics/1": [
+    "構造体にメソッドを書く",
+    "[[nodiscard]]",
+    "戻り値を無視すると警告する属性",
+    "const メンバー関数",
+    "データと関数をまとめる",
+    "define a method inside a struct",
+    "メンバー変数を持つ型の定義"
+  ],
+  "cpp/basics/10": [
+    "unique_ptr を作る例",
+    "ヒープにオブジェクトを確保する",
+    "アロー演算子 -> でメンバーを呼ぶ",
+    "allocate an object on the heap",
+    "std::unique_ptr",
+    "ポインター経由でメンバー関数を呼ぶ"
+  ],
+  "cpp/basics/11": [
+    "メソッドチェーンで呼び出す",
+    "optional の中身を取り出す value()",
+    "has_value で空かどうか調べる",
+    "空の vector を渡したときの結果",
+    "check if optional is empty",
+    "一時オブジェクトを波かっこで作る",
+    "関数テンプレートを型指定なしで呼ぶ"
+  ],
+  "cpp/basics/12": [
+    "try catch の書き方",
+    "文字列を数値に変換して失敗したとき",
+    "std::stoi",
+    "std::invalid_argument",
+    "exception handling",
+    "catch by const reference",
+    "エラーを捕まえる",
+    "(void) で戻り値を捨てる"
+  ],
+  "cpp/basics/2": [
+    "explicit キーワードの使用例",
+    "メンバー初期化子リスト",
+    "member initializer list",
+    "private なメンバー変数とゲッター",
+    "return *this で呼び出しをつなげる",
+    "public と private の書き分け",
+    "カプセル化",
+    "デフォルト引数"
+  ],
+  "cpp/basics/3": [
+    "最大値を返す関数",
+    "std::totally_ordered",
+    "std::ranges::max_element",
+    "空なら nullopt を返す",
+    "比較できる型だけ受け付ける",
+    "find the largest element in a vector",
+    "constrained function template",
+    "requires 節の例"
+  ],
+  "cpp/basics/4": [
+    "複数の型のどれかを入れる変数",
+    "tagged union",
+    "sum type",
+    "ビジターパターン",
+    "Rust の enum に当たるもの",
+    "図形ごとに面積を計算する",
+    "operator() を持つ関数オブジェクト",
+    "using で型に別名を付ける"
+  ],
+  "cpp/basics/5": [
+    "数値を文字列に変換する",
+    "std::to_string",
+    "文字列を + でつなぐ",
+    "const で定数にする",
+    "convert int to string",
+    "string concatenation",
+    "std::string を波かっこで初期化"
+  ],
+  "cpp/basics/6": [
+    "配列の合計を求める",
+    "std::accumulate",
+    "range-based for loop",
+    "foreach に当たる書き方",
+    "全要素を順に取り出す",
+    "sum of all elements",
+    "begin() と end() を渡す"
+  ],
+  "cpp/basics/7": [
+    "各要素を2乗して合計する",
+    "std::ranges::sort",
+    "fold_left",
+    "ラムダ式の書き方",
+    "vector を昇順に並べ替える",
+    "sort a vector",
+    "元の配列を残してソートする",
+    "畳み込み reduce"
+  ],
+  "cpp/basics/8": [
+    "辞書や連想配列",
+    "dictionary",
+    "キーが存在するか調べる",
+    "[] で読んだだけで要素が増える",
+    "key-value container",
+    "std::map::contains",
+    "find と end を比べる書き方の代わり",
+    "キーごとに数を足し込む"
+  ],
+  "cpp/basics/9": [
+    "auto& で要素を書き換える",
+    "別名を付けて元の値を変更する",
+    "変数を変えたら元の配列も変わる",
+    "エイリアス",
+    "alias to a vector element",
+    "modify an element through a reference"
+  ],
+  "cpp/cheatsheet/null-の代わり": [
+    "nullptr を返したくない",
+    "値が無いかもしれない戻り値",
+    "std::nullopt",
+    "Maybe や Option に当たる型",
+    "nullable",
+    "見つからなかったことを返す",
+    "optional return value"
+  ],
+  "cpp/cheatsheet/raii": [
+    "Resource Acquisition Is Initialization",
+    "リソースの閉じ忘れを防ぐ仕組み",
+    "スコープを抜けたら自動で閉じる",
+    "finally や defer の代わり",
+    "ファイルやロックを確実に手放す",
+    "scope guard",
+    "automatic cleanup at end of scope"
+  ],
+  "cpp/cheatsheet/ranges": [
+    "map に当たる書き方",
+    "関数型スタイルで配列を変換",
+    "縦棒 | 演算子の意味",
+    "std::transform の新しい書き方",
+    "range adaptor",
+    "メソッドチェーンのように処理を並べる",
+    "LINQ やイテレーターチェーンに当たるもの",
+    "pipe operator"
+  ],
+  "cpp/cheatsheet/スマートポインタ": [
+    "メモリリークを防ぐ",
+    "memory leak",
+    "free を呼び忘れる",
+    "生ポインターを使わない",
+    "動的メモリ確保",
+    "smart pointer",
+    "自動で解放されるポインター",
+    "malloc や free の代わり"
+  ],
+  "cpp/cheatsheet/テンプレート": [
+    "どんな型でも使える関数",
+    "型パラメーター",
+    "generic programming",
+    "コンセプト",
+    "concepts",
+    "type constraints",
+    "SFINAE の代わり",
+    "総称型"
+  ],
+  "cpp/cheatsheet/参照": [
+    "参照渡し",
+    "pass by reference",
+    "値渡しとの違い",
+    "大きなオブジェクトを引数にすると遅い",
+    "引数のアンパサンドの意味",
+    "avoid copying large objects",
+    "read-only parameter",
+    "ポインターを使わずに渡す"
+  ],
+  "cpp/cheatsheet/可変長配列": [
+    "動的配列",
+    "dynamic array",
+    "サイズが変わるリスト",
+    "C 配列 int a[] の代わり",
+    "要素を後から追加できる入れ物",
+    "ArrayList や Vec に当たるもの",
+    "resizable array"
+  ],
+  "cpp/cheatsheet/型推論": [
+    "型を書かずに変数宣言",
+    "type inference",
+    "type deduction",
+    "var や let に当たるキーワード",
+    "コンパイラーに型を決めてもらう",
+    "型を毎回書きたくない",
+    "イテレーターの型を書くのが面倒"
+  ],
+  "cpp/note/1": [
+    "ビルドシステム",
+    "g++ を直接実行しない",
+    "複数ファイルのプロジェクトをビルドする",
+    "次の規格で入る機能",
+    "reflection",
+    "C++26 new features",
+    "build system for real projects",
+    "リフレクションはいつ使えるか"
+  ],
+  "cpp/pitfall/1": [
+    "undefined behavior",
+    "UB",
+    "segmentation fault",
+    "添字がはみ出しても気付けない",
+    "std::out_of_range",
+    "初期化し忘れた変数にゴミ値が入る",
+    "コンパイラーの警告オプション",
+    "out of bounds"
+  ],
+  "cpp/pitfall/2": [
+    "アサーションが効かない",
+    "デバッグでは動くのに本番で検査されない",
+    "assertion disabled in release",
+    "cassert",
+    "Release 構成でチェックが無効になる",
+    "入力チェックに使ってよいか",
+    "条件が偽でも止まらない",
+    "検査用の式ごと実行されなくなる"
+  ]
+}

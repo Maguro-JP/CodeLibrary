@@ -11,3 +11,18 @@
 | 2026-11-28 | C#（.NET 10 LTS）と Kotlin 2.2 を追加 | 業務システムと Android を覆うため。C# は .NET 10 の1ファイル実行を使い、プロジェクトファイルを置かない | languages/csharp/, languages/kotlin/ |
 | 2026-11-28 | verify.sh は必要なコマンドが無い言語を SKIP にする | 全言語を入れていない環境でも、入っている言語の検証は回せるようにするため | scripts/verify.sh の run 関数 |
 | 2026-11-28 | 毎日1本、未収録の実用スニペットを自動で追加するスケジュールタスクを設定。成果は1本の継続 PR（claude/daily-snippets）に積む | 週1回以上の追加を確実にし、PR が増えすぎないようにするため | claude.ai のスケジュールタスク、snippets/ |
+| 2026-12-01 | コネクタは MCP TypeScript SDK v2（@modelcontextprotocol/server）で作る | v2 が現行の安定版で、v1（@modelcontextprotocol/sdk）は修正のみのため。選ばなかった案: v1（新規採用しない） | connector/package.json |
+| 2026-12-01 | コネクタの TypeScript は 6 系を使う | 7.0 は前日に出たばかりで、この環境で通しで使った実績が無いため。verify.sh も 6 系を使っている | connector/package.json の typescript |
+| 2026-12-01 | テストとスクリプトは、Node 22.18 以上の「TypeScript をそのまま実行する機能」で動かす | tsx などの追加の道具を入れずに済むため。そのかわり enum などの書き方は使えない（tsconfig の erasableSyntaxOnly で検査） | connector/tsconfig.json、package.json の engines |
+| 2026-12-01 | 検証台帳（connector/verified.json）を置き、内容のハッシュが一致するコードだけを索引に載せる | 公開先のビルド環境には全言語の処理系が無く、そこで検証をやり直せないため。検証は手元で行い、その記録を持ち運ぶ。選ばなかった案: 索引を作るたびに verify.sh を実行する | scripts/verify.sh、connector/scripts/update-ledger.ts、connector/src/extract/build-corpus.ts |
+| 2026-12-01 | 索引（corpus.json）はコミットせず、ビルドのたびに作る | 生成物を二重に持つと、元の内容とずれるため | connector/.gitignore、connector/src/build-index.ts |
+| 2026-12-01 | 文書の単位を5種類にした（早見表の行、つまずきやすい点、メモ、基本サンプル（全体と節）、スニペット） | 早見表の1行や基本サンプルの1節だけを返せると、返答が小さくなるため | connector/src/types.ts、connector/src/extract/ |
+| 2026-12-01 | 基本サンプルの節を「コメント記号 + 番号 + 見出し」で区切る決まりにし、Go / Rust / Java / Kotlin / C++ に番号を付けた | 節ごとに引けるようにするため。コメントだけの変更で、動作は変えていない | languages/*/basics.*、CLAUDE.md |
+| 2026-12-01 | 検索は BM25F を自前で書き、外部の検索ライブラリや埋め込みモデルは使わない | 蔵書が数百件と小さく、日本語と英語が混ざるため、文字2つ組と同義語の辞書で足りる。依存を増やさず、同じ問いに同じ結果を返せる。選ばなかった案: MiniSearch などの既製品（日本語の扱いを結局自分で書くことになる）、埋め込み検索（外部サービスか大きなモデルが要る） | connector/src/search/ |
+| 2026-12-01 | 文書ごとに「探すときの言葉」（languages/<言語>/search-terms.json）を持ち、検索の対象にする。無い文書があると索引を作らせない | 別の作者の評価セットで、自然な質問文の正解率が 53% にとどまったため。本文と違う言い回しを文書側に持たせると 93% になった | languages/*/search-terms.json、connector/src/extract/build-corpus.ts の MIN_SEARCH_TERMS |
+| 2026-12-01 | 問いに言語名があれば、その言語だけを返す（当たりが無くても他の言語に広げない） | 言語を名指しした問いに、別の言語のコードを返すと誤りのもとになるため。最初の実測で、Rust の問いに Python の節を返した | connector/src/search/engine.ts |
+| 2026-12-01 | 問いの語との一致が少ないときは「はっきり当たる内容は見つかりませんでした」と返し、近い候補は要約だけを挙げる | 蔵書に無い話題に、もっともらしいコードを返さないため。境目は ANSWERABLE_COVERAGE（0.42） | connector/src/search/engine.ts、connector/src/tools/search.ts |
+| 2026-12-01 | 検索の返答には、コードを持つ最初の1件のコードを全文で付ける | 1回の呼び出しで、実行して確かめたコードに届くようにするため。Context7 は最低2回の呼び出しが要る | connector/src/tools/search.ts の codeHitIndex |
+| 2026-12-01 | 評価セットを3つに分けた（作った本人の queries.json、別作者の holdout.json、調整に使わない holdout2.json） | 自分で書いた問いだけで測ると 100% と出て、実力を見誤ったため。実力は holdout2.json の値で言う | connector/eval/、connector/src/eval/thresholds.ts |
+| 2026-12-01 | verify.sh は python3.13、python3.12、python3 の順に新しい版を使う | 既定の python3 が 3.11 の環境で、基本サンプル（3.12 以降の書き方）が失敗したため | scripts/verify.sh の PY |
+| 2026-12-01 | コネクタの公開（デプロイ）と認証の方式は未決定。決まるまで外に公開しない | 公開、認証、費用は人が決めることのため。選択肢は docs/connector/design.md | connector/src/http.ts |

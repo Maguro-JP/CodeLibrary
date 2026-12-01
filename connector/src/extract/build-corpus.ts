@@ -11,6 +11,12 @@ import { extractBasics } from "./basics.ts";
 import { extractReadme } from "./readme.ts";
 import { extractSnippet } from "./snippet.ts";
 
+/** 言語ごとの「探すときの言葉」のファイル名。languages/<言語>/ に置く。無くてもよい。 */
+const SEARCH_TERMS_FILE = "search-terms.json";
+
+/** 文書1件に必要な「探すときの言葉」の数（基本サンプルのファイル全体は除く）。 */
+const MIN_SEARCH_TERMS = 3;
+
 export interface BuildResult {
   corpus: Corpus;
   problems: string[];
@@ -88,9 +94,52 @@ export function buildCorpus(repoRoot: string): BuildResult {
     seen.add(doc.id);
   }
 
+  for (const language of LANGUAGE_IDS) {
+    const termsPath = `languages/${language}/${SEARCH_TERMS_FILE}`;
+    if (!existsSync(join(repoRoot, termsPath))) continue;
+    attachSearchTerms(readFileSync(join(repoRoot, termsPath), "utf8"), termsPath, language, docs, problems);
+  }
+  for (const doc of docs) {
+    const isWholeFile = doc.kind === "basics" && !doc.codeIsExcerpt;
+    if (!isWholeFile && doc.searchTerms.length < MIN_SEARCH_TERMS) {
+      problems.push(`${doc.id} の「探すときの言葉」が足りません。languages/${doc.language}/${SEARCH_TERMS_FILE} に ${MIN_SEARCH_TERMS} 個以上書いてください`);
+    }
+  }
+
   docs.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const languages = infos.map((info) => ({ ...info, counts: countByKind(docs.filter((doc) => doc.language === info.id)) }));
   return { corpus: { schemaVersion: 1, languages, docs }, problems };
+}
+
+/**
+ * 探すときの言葉（search-terms.json）を文書に付ける。形は { "文書の ID": ["言葉", …] }。
+ * ID が実在しない、別の言語を指している、言葉が空、は problems に入れる（文書の名前を変えたときに気づけるように）。
+ */
+function attachSearchTerms(json: string, path: string, language: string, docs: Doc[], problems: string[]): void {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(json);
+  } catch {
+    problems.push(`${path} が JSON として読めません`);
+    return;
+  }
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    problems.push(`${path} は { "文書の ID": ["言葉", …] } の形にします`);
+    return;
+  }
+  const byId = new Map(docs.map((doc) => [doc.id, doc]));
+  for (const [id, terms] of Object.entries(parsed)) {
+    const doc = byId.get(id);
+    if (!doc || doc.language !== language) {
+      problems.push(`${path} の「${id}」に当たる文書が、この言語にありません`);
+      continue;
+    }
+    if (!Array.isArray(terms) || terms.length === 0 || !terms.every((term) => typeof term === "string" && term.trim() !== "")) {
+      problems.push(`${path} の「${id}」は、空でない文字列の配列にします`);
+      continue;
+    }
+    doc.searchTerms = terms.map((term: string) => term.trim());
+  }
 }
 
 /** 今のファイル内容が検証台帳の記録と一致するか確かめる。一致しなければ problems に入れて null を返す。 */

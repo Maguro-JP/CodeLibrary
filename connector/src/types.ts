@@ -61,6 +61,11 @@ export interface Doc {
   /** 抜粋の場合の、ファイル全体の文書 ID。無ければ空文字。 */
   parentId: string;
   tags: string[];
+  /**
+   * 探すときの言葉。文書の本文とは違う言い回しで探す人のために、言い換えや質問の形を並べたもの。
+   * languages/<言語>/search-terms.json から取る。検索にだけ使い、返答には出さない。
+   */
+  searchTerms: string[];
   /** 対象バージョンの表記。無ければ空文字。 */
   version: string;
   /** 追加日（JST、YYYY-MM-DD）。無ければ空文字。 */

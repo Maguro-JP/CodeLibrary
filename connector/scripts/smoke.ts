@@ -36,9 +36,9 @@ const compare = await client.callTool({ name: "codelibrary_compare", arguments: 
 assert.match(textOf(compare), /## Go: /);
 assert.match(textOf(compare), /## Rust: /);
 
-// 蔵書に無い話題は、作り話をせず「ありません」と返す
+// 蔵書に無い話題は、作り話をせず「見つからない」と返す
 const none = await client.callTool({ name: "codelibrary_search", arguments: { query: "Kubernetes の Ingress 設定" } });
-assert.match(textOf(none), /この蔵書にありません/);
+assert.match(textOf(none), /はっきり当たる内容は見つかりませんでした/);
 
 // 決まりから外れた入力は、AI が読めるエラーとして返る
 const invalid = await client.callTool({ name: "codelibrary_search", arguments: { query: "" } });

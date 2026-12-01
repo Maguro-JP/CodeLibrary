@@ -38,6 +38,7 @@ export function extractBasics(input: BasicsInput): BasicsExtraction {
     syntax: "",
     usage: "",
     tags: [],
+    searchTerms: [],
     version,
     added: "",
     sourcePath,

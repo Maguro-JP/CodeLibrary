@@ -1,9 +1,11 @@
 /**
  * 用途: Context7 との比較に使う10問を、このコネクタに投げて実測値を表にする。
- * 使い方: npm run bench
+ * 使い方: npm run bench                      表を表示する
+ *         npm run bench -- --save <フォルダー>   返答の全文も、問いごとのファイルに保存する（別の役割に判定してもらうため）
  *   各問いを codelibrary_search に既定の引数で1回だけ投げ、返答の文字数や、検証済みコードの有無を数える。
  *   Context7 側の値は docs/benchmarks/ の記録を見る（同じ問いを同じ文面で投げたもの）。
  */
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/client";
@@ -43,22 +45,28 @@ const median = (values: number[]): number => {
   return sorted.length % 2 === 1 ? (sorted[middle] ?? 0) : ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 };
 
-console.log("| 記号 | 問い | 呼び出し回数 | 判定 | 最上位の文書 | 文字数 | コードブロック数 | コードの検証 | 対象バージョン |");
-console.log("|---|---|---|---|---|---|---|---|---|");
+const saveIndex = process.argv.indexOf("--save");
+const saveDirectory = saveIndex === -1 ? undefined : process.argv[saveIndex + 1];
+if (saveDirectory !== undefined) mkdirSync(saveDirectory, { recursive: true });
+
+console.log("| 記号 | 問い | 呼び出し回数 | 判定 | 最上位の文書 | 文字数 | 返答に入ったコード | 対象バージョン |");
+console.log("|---|---|---|---|---|---|---|---|");
 const answeredLengths: number[] = [];
 let answered = 0;
 for (const [mark, question] of QUESTIONS) {
   const result = await client.callTool({ name: "codelibrary_search", arguments: { query: question } });
   const text = (result.content as { text?: string }[])[0]?.text ?? "";
+  if (saveDirectory !== undefined) writeFileSync(join(saveDirectory, `${mark}.txt`), `${text}\n`);
   const { hits, answerable } = engine.search({ query: question, language: null, kinds: null, limit: 5, offset: 0 });
   const top = answerable ? hits[0]?.doc : undefined;
-  const blocks = (text.match(/^```\w+$/gm) ?? []).length;
+  // 返答には、コードを持つ最初の1件のコードが入る（最上位が早見表の行なら、2件目以降のコードになる）
+  const coded = answerable ? hits.find((hit) => hit.doc.code !== "")?.doc : undefined;
   if (top) {
     answered += 1;
     answeredLengths.push(text.length);
   }
-  const verified = !top ? "—" : top.verification === null ? "説明文（コード無し）" : top.codeIsExcerpt ? "実行済みファイルの抜粋" : "実行済みの完全なプログラム";
-  console.log(`| ${mark} | ${question} | 1 | ${top ? "答えた" : "該当なしと返した"} | ${top ? `\`${top.id}\`` : "—"} | ${text.length} | ${blocks} | ${verified} | ${top?.version ?? "—"} |`);
+  const code = !top ? "—" : !coded ? "無し（説明文だけ）" : `\`${coded.id}\`（${coded.codeIsExcerpt ? "実行済みファイルの抜粋" : "実行済みの完全なプログラム"}）`;
+  console.log(`| ${mark} | ${question} | 1 | ${top ? "答えた" : "はっきり当たる内容は無いと返した"} | ${top ? `\`${top.id}\`` : "—"} | ${text.length} | ${code} | ${top?.version ?? "—"} |`);
 }
 console.log("");
 console.log(`答えた問い: ${answered} / ${QUESTIONS.length}。答えた問いの文字数: 中央値 ${median(answeredLengths)}、最大 ${Math.max(...answeredLengths)}。呼び出しは全部で ${QUESTIONS.length} 回。`);

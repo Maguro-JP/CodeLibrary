@@ -1,0 +1,200 @@
+{
+  "sql/basics/1": [
+    "CREATE TABLE",
+    "主キーを決める",
+    "外部キー制約 REFERENCES",
+    "NOT NULL 制約を付ける",
+    "列の型を指定して表を定義する",
+    "スキーマ定義",
+    "foreign key / primary key definition",
+    "data definition language"
+  ],
+  "sql/basics/10": [
+    "UPDATE ... SET の書き方",
+    "DELETE FROM の書き方",
+    "特定の行だけ値を書き換える",
+    "条件に合う行だけ消す",
+    "id を指定して1行だけ変更する",
+    "COUNT(*) で残りの件数を確かめる",
+    "change a value in one row",
+    "modify and remove rows"
+  ],
+  "sql/basics/2": [
+    "INSERT INTO",
+    "行を追加する",
+    "複数行をまとめて登録する",
+    "VALUES に複数の組を並べる",
+    "NULL を値として入れる",
+    "bulk insert multiple rows",
+    "add records to a table",
+    "data manipulation language"
+  ],
+  "sql/basics/3": [
+    "条件に合う行だけ取り出す",
+    "名前順に並べて先頭の1件を取る",
+    "上位 N 件だけ取得",
+    "TOP / FETCH FIRST に当たる書き方",
+    "文字列の一致で検索する",
+    "昇順ソート",
+    "filter sort and take first row"
+  ],
+  "sql/basics/4": [
+    "未設定の列を持つ行を取り出す",
+    "チームに所属していないユーザーを探す",
+    "空欄のレコードを検索",
+    "WHERE col = NULL が効かない",
+    "find rows with missing value",
+    "rows with no value in column"
+  ],
+  "sql/basics/5": [
+    "ユーザーごとの合計金額を出す",
+    "合計が一定額を超えるものだけ表示",
+    "注文をユーザー単位でまとめる",
+    "SUM と AS で列に別名を付ける",
+    "集約関数 SUM の使用例",
+    "total per user",
+    "sum by group with threshold"
+  ],
+  "sql/basics/6": [
+    "注文が無いユーザーも 0 として出す",
+    "COALESCE で NULL を 0 に置き換える",
+    "NVL / IFNULL に当たる関数",
+    "結合してから合計を出す",
+    "テーブルに別名を付ける (u, o)",
+    "ON で結び付ける列を指定する",
+    "users with no orders show zero",
+    "replace null with default value"
+  ],
+  "sql/basics/7": [
+    "集計結果を別のテーブルと結合する",
+    "合計が最大のユーザーを求める",
+    "降順に並べて1位を取る",
+    "クエリを2段階に分けて書く例",
+    "ORDER BY ... DESC LIMIT 1",
+    "user with highest total",
+    "join aggregated result back to table"
+  ],
+  "sql/basics/8": [
+    "ユーザーごとに金額の大きい順で順位を付ける",
+    "グループ内の順位を列として付ける",
+    "注文金額のランキング列を作る",
+    "OVER の中に区切りと並び順を書く",
+    "rank rows within each user",
+    "rank over partition example"
+  ],
+  "sql/basics/9": [
+    "最大値がしきい値以上かで文字列を出し分ける",
+    "どれにも当てはまらない場合の ELSE",
+    "集約関数の結果で場合分けする",
+    "金額を big / small に分類する",
+    "MAX と組み合わせた条件式",
+    "label by threshold",
+    "classify value as big or small"
+  ],
+  "sql/cheatsheet/cte": [
+    "common table expression",
+    "共通テーブル式",
+    "入れ子のクエリが読みにくい",
+    "一時的な名前付きの結果セット",
+    "副問い合わせを外に出す",
+    "クエリの中だけで使えるビューのようなもの",
+    "named subquery"
+  ],
+  "sql/cheatsheet/null-判定": [
+    "値が入っていない行を探す",
+    "NULL と比較しても何も返ってこない",
+    "3値論理 / UNKNOWN",
+    "欠損値のチェック",
+    "空の値の比較",
+    "three-valued logic",
+    "null comparison returns no rows"
+  ],
+  "sql/cheatsheet/ウィンドウ関数": [
+    "window function",
+    "分析関数 / analytic function",
+    "OLAP 関数",
+    "GROUP BY すると明細が消えてしまう",
+    "明細を残したまま集計値を横に付ける",
+    "グループ内でのランキング",
+    "累積和 / cumulative sum",
+    "running total"
+  ],
+  "sql/cheatsheet/条件": [
+    "値によって表示を変える",
+    "場合分けして別の値を返す",
+    "IF 関数や DECODE に当たる標準の書き方",
+    "三項演算子のようなもの",
+    "switch 文に当たるもの",
+    "列の値をラベルに変換する",
+    "if else in query",
+    "conditional expression"
+  ],
+  "sql/cheatsheet/検索": [
+    "クエリの評価順序",
+    "句を書く順番",
+    "どの句が先に処理されるか",
+    "SELECT の別名を WHERE で使えない",
+    "データを取り出す基本の形",
+    "order of execution",
+    "logical query processing",
+    "WHERE と GROUP BY はどちらが先か"
+  ],
+  "sql/cheatsheet/結合": [
+    "2つのテーブルをつなげる",
+    "内部結合と外部結合の違い",
+    "結合したら行が消えた",
+    "対応するデータが無い行が結果に出ない",
+    "テーブルを横につなぐ",
+    "left outer join",
+    "inner join vs outer join",
+    "combine rows from two tables"
+  ],
+  "sql/cheatsheet/集計": [
+    "合計や件数で条件を付けたい",
+    "WHERE に SUM を書くとエラーになる",
+    "グループごとにまとめる",
+    "集約関数の結果で行を絞る",
+    "2つの絞り込み句の使い分け",
+    "aggregate / aggregation",
+    "filter after grouping",
+    "misuse of aggregate in WHERE"
+  ],
+  "sql/note/1": [
+    "連番の ID を自動で振る",
+    "ID を指定せずに INSERT したい",
+    "DB 製品ごとに書き方が違う ID 列",
+    "SERIAL 型に当たる書き方",
+    "identity column",
+    "auto-generated id column",
+    "surrogate key generation"
+  ],
+  "sql/note/2": [
+    "サンプル内のコメントに書かれた期待値は何か",
+    "実行結果を自動で確かめる仕組み",
+    "ハイフン2つの後ろに書いた期待結果",
+    "テスト用の注釈コメント",
+    "ほかの DB で実行しても無視されるコメント",
+    "expected output annotation",
+    "custom test comment convention"
+  ],
+  "sql/pitfall/1": [
+    "テーブルのデータが全部消えた",
+    "全レコードを書き換えてしまった",
+    "本番データを誤って消さないための確認手順",
+    "実行前に影響する行数を調べる",
+    "条件なしで実行すると何が起きるか",
+    "accidentally deleted all rows",
+    "update without condition",
+    "dry run before destructive query"
+  ],
+  "sql/pitfall/2": [
+    "SQL injection",
+    "prepared statement",
+    "parameterized query",
+    "パラメーター化クエリ",
+    "バインド変数",
+    "ユーザー入力をクエリに入れる安全な方法",
+    "f-string や + で SQL を組み立てる危険",
+    "' OR '1'='1"
+  ]
+}

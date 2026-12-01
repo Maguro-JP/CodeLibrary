@@ -1,4 +1,4 @@
-/** codelibrary_search: 問いに合う文書を探す。最上位の1件はコードごと返すので、多くの場合は1回の呼び出しで足りる。 */
+/** codelibrary_search: 問いに合う文書を探す。コードを持つ最初の1件はコードごと返すので、多くの場合は1回の呼び出しで足りる。 */
 import type { McpServer } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
 import { CHARACTER_LIMIT } from "../constants.ts";
@@ -10,10 +10,11 @@ import { jsonResult, languageNameOf, READ_ONLY_ANNOTATIONS, responseFormatSchema
 
 const DESCRIPTION = `プログラミング言語の書き方・つまずきやすい点・実行して確かめたコードを、蔵書から探します。
 
-返すもの: 関連の高い順の文書。最上位の1件はコードの全文つき（実行して確かめた日と処理系の版も付く）。2件目以降は要約と id だけで、全文は codelibrary_get で取れます。
-当たる内容が無いときは「該当なし」と返します（ライブラリやフレームワーク固有の文書は蔵書にありません）。
+返すもの: 関連の高い順の文書。コードを持つ最初の1件には、コードの全文が付きます（実行して確かめた日と処理系の版も付く）。ほかは要約と id だけで、全文は codelibrary_get で取れます。
+はっきり当たる内容が無いときは、そう伝えたうえで近い候補だけを挙げます（ライブラリやフレームワーク固有の文書は蔵書にありません）。
 
-問いの書き方: 日本語でも英語でも、API 名（os.Root、Object.groupBy）でも構いません。言語名を入れると、その言語に絞られます。
+問いの書き方: 短いキーワード（言語名、API 名、題材の語を3〜5個）がいちばん確実です。日本語でも英語でも構いません。言語名を入れると、その言語に絞られます。
+文章で聞いても探せますが、一致が少ないときは「近いかもしれない候補」として要約だけを返します。
 例:
   - 「Python リトライ 指数バックオフ」
   - "Go safe file access path traversal"
@@ -31,7 +32,7 @@ const inputSchema = z.strictObject({
     .describe("文書の種類で絞る。cheatsheet=早見表、pitfall=つまずきやすい点、note=メモ、basics=基本サンプル、snippet=スニペット"),
   limit: z.number().int().min(1).max(10).default(5).describe("返す件数の上限"),
   offset: z.number().int().min(0).default(0).describe("読み飛ばす件数（続きを取るときに使う）"),
-  include_code: z.boolean().default(true).describe("最上位の1件にコードの全文を付けるか。要約だけでよければ false"),
+  include_code: z.boolean().default(true).describe("コードを持つ最初の1件に、コードの全文を付けるか。要約だけでよければ false"),
   response_format: responseFormatSchema,
 });
 
@@ -63,11 +64,12 @@ export function registerSearchTool(server: McpServer, engine: Engine): void {
 function render(engine: Engine, query: string, result: SearchResult, hits: SearchHit[], offset: number, withCode: boolean, format: string): string {
   if (format === "json") return JSON.stringify(toJson(query, result, hits, offset, withCode), null, 2);
   const parts = [`# 「${query}」の検索結果（${result.total} 件中 ${offset + 1}〜${offset + hits.length} 件目）`];
+  const codeIndex = codeHitIndex(hits, offset, withCode);
   hits.forEach((hit, index) => {
     parts.push(
       renderDoc(hit.doc, {
         languageName: languageNameOf(engine.corpus, hit.doc.language),
-        includeCode: withCode && offset + index === 0,
+        includeCode: index === codeIndex,
         maxCodeLines: null,
         headingPrefix: `${offset + index + 1}. `,
       }),
@@ -78,22 +80,33 @@ function render(engine: Engine, query: string, result: SearchResult, hits: Searc
   return parts.join("\n\n");
 }
 
+/**
+ * コードの全文を付ける文書の位置。最初のページで、コードを持つ最初の1件に付ける
+ * （最上位が早見表の行でも、実行して確かめたコードが1回の呼び出しで届くようにするため）。付けないときは -1。
+ */
+function codeHitIndex(hits: SearchHit[], offset: number, withCode: boolean): number {
+  if (!withCode || offset !== 0) return -1;
+  return hits.findIndex((hit) => hit.doc.code !== "");
+}
+
 function renderNoAnswer(engine: Engine, query: string, result: SearchResult): string {
   const languages = engine.corpus.languages.map((info) => info.name).join("、");
   const lines = [
-    `# 「${query}」に当たる内容は、この蔵書にありません`,
+    `# 「${query}」に、はっきり当たる内容は見つかりませんでした`,
     "",
     `この蔵書にあるのは、${languages} の早見表・つまずきやすい点・基本サンプル・スニペットです。ライブラリやフレームワーク固有の文書は含みません。`,
     "次の手:",
-    "- 言語名や API 名を足す、別の言い方にする、などして検索し直す",
+    "- 短いキーワード（言語名、API 名、題材の語を3〜5個）にして検索し直す",
     "- codelibrary_list で、蔵書にある内容の一覧を見る",
     "- 蔵書の対象外なら、別の情報源を使う",
   ];
   if (result.hits.length > 0) {
-    lines.push("", "近いが、当たりとは言えない候補（確かめずに答えの根拠にしないでください）:");
+    lines.push("", "近いかもしれない候補（問いの語との一致が少ないため、当たりとは言い切れません。内容を確かめてから使ってください）:");
     for (const { doc } of result.hits) {
-      lines.push(`- \`${doc.id}\` ${doc.title}（${languageNameOf(engine.corpus, doc.language)} / ${KIND_LABEL[doc.kind]}）`);
+      const summary = [doc.syntax, doc.summary].filter((text) => text !== "").join(" — ");
+      lines.push(`- \`${doc.id}\` ${doc.title}（${languageNameOf(engine.corpus, doc.language)} / ${KIND_LABEL[doc.kind]}）${summary === "" ? "" : `: ${summary}`}`);
     }
+    lines.push("候補の全文は、codelibrary_get に id を渡すと取れます。");
   }
   return lines.join("\n");
 }
@@ -101,8 +114,9 @@ function renderNoAnswer(engine: Engine, query: string, result: SearchResult): st
 function toJson(query: string, result: SearchResult, hits: SearchHit[], offset: number, withCode: boolean): Record<string, unknown> {
   const nextOffset = offset + hits.length;
   const hasMore = result.answerable && result.total > nextOffset;
+  const codeIndex = result.answerable ? codeHitIndex(hits, offset, withCode) : -1;
   const toHit = (hit: SearchHit, index: number): Record<string, unknown> => ({
-    ...toJsonDoc(hit.doc, result.answerable && withCode && offset + index === 0),
+    ...toJsonDoc(hit.doc, index === codeIndex),
     score: Number(hit.score.toFixed(3)),
     coverage: Number(hit.coverage.toFixed(2)),
   });

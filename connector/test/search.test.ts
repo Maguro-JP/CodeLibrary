@@ -2,14 +2,35 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createEngine } from "../src/search/engine.ts";
 import { parseQuery } from "../src/search/query.ts";
-import { tokenize } from "../src/search/tokenize.ts";
+import { stem, tokenize, tokenizeTerms } from "../src/search/tokenize.ts";
 import type { Corpus, Doc, DocKind, LanguageId } from "../src/types.ts";
 
 test("トークン化: 英数字の複合語は、全体と部品の両方を出す", () => {
   assert.deepEqual(tokenize("os.Root"), ["os.root", "os", "root"]);
   assert.deepEqual(tokenize("Object.groupBy"), ["object.groupby", "object", "groupby", "group", "by"]);
-  assert.deepEqual(tokenize("std::make_unique"), ["std::make_unique", "std", "make", "unique"]);
+  assert.deepEqual(tokenize("std::make_unique"), ["std::make_unique", "std", "make", "uniqu"]);
   assert.deepEqual(tokenize("HTTPServer x T 7"), ["httpserver", "http", "server"], "1文字のトークンは捨てる");
+});
+
+test("トークン化: 英単語は語尾をそろえる。文書と問いで同じ形になる", () => {
+  for (const [a, b] of [["sorting", "sorted"], ["mutating", "mutate"], ["values", "value"], ["classes", "class"], ["errors", "error"], ["safely", "safe"], ["queries", "query"]]) {
+    assert.equal(stem(a ?? ""), stem(b ?? ""), `${a} / ${b}`);
+  }
+  assert.equal(stem("string"), "string", "語尾を外すと母音が無くなる語は変えない");
+  assert.equal(stem("class"), "class");
+  assert.equal(stem("running"), "run", "重なった子音は1つにする");
+  assert.equal(stem("os.root"), "os.root", "複合語は変えない");
+});
+
+test("トークン化: 2文字以上の演算子は、そのまま1語にする", () => {
+  assert.deepEqual(tokenize("== と === の違い"), ["違", "==", "==="]);
+  assert.deepEqual(tokenize("a?.b ?? c"), ["?.", "??"]);
+  assert.deepEqual(tokenize("x := 1 // コメント ... -- **"), ["コメ", "メン", "ント", "コメント", ":="], "区切りや省略の記号は語にしない");
+});
+
+test("トークン化: 語ごとにまとめて返す（当たり具合を語の単位で数えるため）", () => {
+  const terms = tokenizeTerms("os.Root でクリーンアップ");
+  assert.deepEqual(terms.map((term) => [term.kind, term.raw, term.tokens.length]), [["ascii", "os.Root", 3], ["cjk", "クリーンアップ", 7]]);
 });
 
 test("トークン化: 日本語は文字の種類ごとに区切り、ひらがなは使わない", () => {
@@ -26,27 +47,35 @@ test("トークン化: 全角と記号つきの言語名をそろえる", () => 
 
 test("問いの解釈: 言語名は語全体で見分け、検索語からは外す", () => {
   assert.deepEqual(parseQuery("JavaScript 配列").languages, ["javascript"], "java と取り違えない");
-  assert.deepEqual(parseQuery("JavaScript 配列").original, ["配列"]);
+  assert.deepEqual(parseQuery("JavaScript 配列").terms.map((term) => term.raw), ["配列"]);
   assert.deepEqual(parseQuery("C# の record").languages, ["csharp"]);
   assert.deepEqual(parseQuery("Node.js で非同期").languages, ["javascript"]);
   assert.deepEqual(parseQuery("Go と Rust のエラー処理").languages, ["go", "rust"]);
   assert.deepEqual(parseQuery("Next.js のキャッシュ").languages, [], "言語名を含むだけの別の語は言語とみなさない");
+  assert.deepEqual(parseQuery("シェルスクリプトで後始末").languages, ["bash"], "日本語の呼び名でも見分ける");
+  assert.deepEqual(parseQuery("ジャバスクリプトの配列").languages, ["javascript"], "ジャバ（Java）と取り違えない");
 });
 
 test("問いの解釈: 同義語を足し、手がかりにならない語は外す", () => {
   const parsed = parseQuery("リトライの方法");
   assert.ok(parsed.weights.has("retry"), "日本語の語から英語の同義語を足す");
   assert.ok((parsed.weights.get("retry") ?? 1) < 1, "足した語は、書かれた語より軽く扱う");
-  assert.ok(!parsed.original.includes("方法"));
-  assert.ok(parsed.alternatives.get("リトライ")?.has("retry"));
+  assert.deepEqual(parsed.terms.map((term) => term.raw), ["リトライ"], "「方法」は手がかりにならないので外す");
+  assert.ok(parsed.terms[0]?.alternatives.some((tokens) => tokens.join() === "retry"));
+  assert.deepEqual(parseQuery("how to sort an array without mutating it").terms.map((term) => term.raw), ["sort", "array", "mutating"]);
+
+  const altsOf = (query: string, raw: string): number => parseQuery(query).terms.find((term) => term.raw === raw)?.alternatives.length ?? 0;
+  assert.equal(altsOf("std::mutex で排他", "std::mutex"), 0, "識別子の一部が同義語と同じでも、言い換えでは当てない");
+  assert.ok(altsOf("std::mutex で排他", "排他") > 0);
+  assert.ok(altsOf("file-based app", "file-based") > 0, "ハイフンでつないだ英語は、言い換えを使う");
 
   const hiraganaOnly = parseQuery("つまずき");
-  assert.ok(hiraganaOnly.original.includes("pitfall"), "ひらがなだけの語は、同義語を問いの語として扱う");
+  assert.ok(hiraganaOnly.terms.some((term) => term.tokens.includes("pitfall")), "ひらがなだけの語は、同義語を問いの語として扱う");
 });
 
 function doc(id: string, language: LanguageId, kind: DocKind, title: string, summary: string, code = ""): Doc {
   return {
-    id, kind, language, title, summary, syntax: "", usage: "", code, codeIsExcerpt: false, parentId: "", tags: [], version: "", added: "",
+    id, kind, language, title, summary, syntax: "", usage: "", code, codeIsExcerpt: false, parentId: "", tags: [], searchTerms: [], version: "", added: "",
     sourcePath: "x", startLine: 1, endLine: 1, verification: code === "" ? null : { sha256: "x", verifiedAt: "2026-12-01", toolchain: "t" },
   };
 }

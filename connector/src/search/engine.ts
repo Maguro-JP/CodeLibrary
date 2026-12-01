@@ -3,7 +3,7 @@
  * 外部サービスも埋め込みモデルも使わないので、同じ問いには必ず同じ結果を返す。
  */
 import type { Corpus, Doc, DocKind, LanguageId } from "../types.ts";
-import { parseQuery } from "./query.ts";
+import { parseQuery, type QueryTerm } from "./query.ts";
 import { tokenize } from "./tokenize.ts";
 
 export interface SearchOptions {
@@ -21,17 +21,6 @@ export interface SearchHit {
   score: number;
   /** 問いの語のうち、この文書に当たった割合（珍しい語ほど重く数える）。0〜1。 */
   coverage: number;
-}
-
-/** 順位付けの途中で使う、当たった語つきの候補。 */
-interface Candidate extends SearchHit {
-  covered: Set<string>;
-}
-
-interface RankedQuery {
-  candidates: Candidate[];
-  coverageOf: (tokens: Iterable<string>) => number;
-  detectedLanguages: LanguageId[];
 }
 
 export interface SearchResult {
@@ -52,7 +41,7 @@ export interface Engine {
   get(id: string): Doc | null;
 }
 
-type Field = "title" | "tags" | "syntax" | "summary" | "code";
+type Field = "title" | "tags" | "syntax" | "summary" | "searchTerms" | "code";
 
 /** 項目ごとの重みと、長さの補正の強さ（b）。値は npm run eval の結果を見て決めた。 */
 const FIELDS: Record<Field, { weight: number; b: number }> = {
@@ -60,6 +49,7 @@ const FIELDS: Record<Field, { weight: number; b: number }> = {
   tags: { weight: 2.5, b: 0.3 },
   syntax: { weight: 2.0, b: 0.4 },
   summary: { weight: 1.5, b: 0.6 },
+  searchTerms: { weight: 2.0, b: 0.5 },
   code: { weight: 0.6, b: 0.75 },
 };
 const FIELD_NAMES = Object.keys(FIELDS) as Field[];
@@ -82,6 +72,11 @@ const MIN_COVERAGE = 0.25;
 const MAX_WEAK_HITS = 3;
 /** 実行して確かめたコードを持つ文書を少し優先する。 */
 const KIND_PRIOR: Record<DocKind, number> = { snippet: 1.15, basics: 1.05, cheatsheet: 1.0, pitfall: 0.95, note: 0.9 };
+/**
+ * 蔵書に一度も出てこない語は「蔵書に無い話題」の証拠として重く数える。
+ * ただし漢字1文字の語（「残る」「越える」のような動詞の語幹が多い）は証拠として弱いので、この倍率で軽くする。
+ */
+const WEAK_UNKNOWN = 0.35;
 
 interface IndexedDoc {
   doc: Doc;
@@ -90,6 +85,28 @@ interface IndexedDoc {
   lengths: Record<Field, number>;
   /** どの項目かを問わず、この文書に現れるトークン。 */
   vocabulary: Set<string>;
+}
+
+const KATAKANA_WORD = /^[\p{Script=Katakana}ー]+$/u;
+
+/** 問いの1語に、当たり具合を数えるための重みを付けたもの。 */
+interface WeightedTerm {
+  term: QueryTerm;
+  /** この語の重み。珍しい語ほど大きい。 */
+  weight: number;
+  /** トークンごとの珍しさ（term.tokens と同じ並び）。 */
+  tokenIdf: number[];
+}
+
+/** 順位付けの途中で使う候補。matches は、問いの語ごとの当たった割合（0〜1）。 */
+interface Candidate extends SearchHit {
+  matches: number[];
+}
+
+interface RankedQuery {
+  candidates: Candidate[];
+  coverageOf: (matches: number[]) => number;
+  detectedLanguages: LanguageId[];
 }
 
 export function createEngine(corpus: Corpus): Engine {
@@ -111,14 +128,42 @@ export function createEngine(corpus: Corpus): Engine {
     return Math.log(1 + (documentCount - frequency + 0.5) / (frequency + 0.5));
   };
 
+  const weigh = (term: QueryTerm): WeightedTerm => {
+    const tokenIdf = term.tokens.map(idf);
+    const isKnown = (token: string): boolean => documentFrequency.has(token);
+    const isUnknown = !term.tokens.some(isKnown) && !term.alternatives.some((tokens) => tokens.every(isKnown));
+    const isSingleKanji = term.kind === "cjk" && [...term.raw].length === 1;
+    return { term, tokenIdf, weight: Math.max(...tokenIdf) * (isUnknown && isSingleKanji ? WEAK_UNKNOWN : 1) };
+  };
+
+  /** 問いの1語が、この文書にどれだけ当たっているか（0〜1）。複合語やカタカナ語は、部品が一部だけ合えば一部だけ数える。 */
+  const matchOf = (entry: IndexedDoc, weighted: WeightedTerm): number => {
+    if (weighted.term.alternatives.some((tokens) => tokens.every((token) => entry.vocabulary.has(token)))) return 1;
+    if (KATAKANA_WORD.test(weighted.term.raw)) {
+      // カタカナ語は、2文字組が一部だけ合っても別の語のことが多い（ライフタイム と ランタイム）。
+      // 語全体か、2文字組の全部（＝その語を含む、より長い語）が文書にあるときだけ当たりとする
+      const { tokens } = weighted.term;
+      const pairs = tokens.length > 1 ? tokens.slice(0, -1) : tokens;
+      const whole = tokens[tokens.length - 1] ?? "";
+      return entry.vocabulary.has(whole) || pairs.every((token) => entry.vocabulary.has(token)) ? 1 : 0;
+    }
+    let matched = 0;
+    let total = 0;
+    weighted.term.tokens.forEach((token, index) => {
+      const value = weighted.tokenIdf[index] ?? 0;
+      total += value;
+      if (entry.vocabulary.has(token)) matched += value;
+    });
+    return total === 0 ? 0 : matched / total;
+  };
+
   const rankCandidates = (options: Pick<SearchOptions, "query" | "language" | "kinds">): RankedQuery => {
     const parsed = parseQuery(options.query);
-    // os.root のような複合語は、部品（os、root）も問いの語に入っている。蔵書に無い複合語まで数えると、
-    // 1つの語を二重に「当たらなかった」と数えてしまうので、当たり具合の計算からは外す
-    const counted = parsed.original.filter((token) => !(/[._:]/.test(token) && !documentFrequency.has(token)));
-    const totalWeight = counted.reduce((sum, token) => sum + idf(token), 0);
+    const weightedTerms = parsed.terms.map(weigh);
+    const totalWeight = weightedTerms.reduce((sum, weighted) => sum + weighted.weight, 0);
     if (totalWeight === 0) return { candidates: [], coverageOf: () => 0, detectedLanguages: parsed.languages };
-    const coverageOf = (tokens: Iterable<string>): number => [...tokens].reduce((sum, token) => sum + idf(token), 0) / totalWeight;
+    const coverageOf = (matches: number[]): number =>
+      weightedTerms.reduce((sum, weighted, index) => sum + weighted.weight * (matches[index] ?? 0), 0) / totalWeight;
 
     // 言語は、引数で指定されていればそれに、無ければ問いから読み取った言語に絞る。
     // 言語を名指しした問いに、別の言語の文書を返すと誤りのもとになるため、当たりが無くても他の言語には広げない
@@ -145,31 +190,29 @@ export function createEngine(corpus: Corpus): Engine {
       }
       if (score === 0) continue;
 
-      const covered = new Set<string>();
-      for (const token of counted) {
-        const hit = entry.vocabulary.has(token) || [...(parsed.alternatives.get(token) ?? [])].some((alt) => entry.vocabulary.has(alt));
-        if (hit) covered.add(token);
-      }
-      const coverage = coverageOf(covered);
-      candidates.push({ doc, score: score * KIND_PRIOR[doc.kind] * (0.5 + 0.5 * coverage), coverage, covered });
+      const matches = weightedTerms.map((weighted) => matchOf(entry, weighted));
+      const coverage = coverageOf(matches);
+      candidates.push({ doc, score: score * KIND_PRIOR[doc.kind] * (0.5 + 0.5 * coverage), coverage, matches });
     }
     candidates.sort((a, b) => b.score - a.score || (a.doc.id < b.doc.id ? -1 : 1));
     return { candidates, coverageOf, detectedLanguages: parsed.languages };
   };
+
+  const toHit = ({ doc, score, coverage }: Candidate): SearchHit => ({ doc, score, coverage });
 
   const search = (options: SearchOptions): SearchResult => {
     const { candidates, coverageOf, detectedLanguages } = rankCandidates(options);
     const answerable = isAnswerable(candidates, coverageOf);
     const kept = answerable ? candidates.filter((hit) => hit.coverage >= MIN_COVERAGE) : candidates.slice(0, MAX_WEAK_HITS);
     return {
-      hits: kept.slice(options.offset, options.offset + options.limit).map(({ doc, score, coverage }) => ({ doc, score, coverage })),
+      hits: kept.slice(options.offset, options.offset + options.limit).map(toHit),
       total: kept.length,
       answerable,
       detectedLanguages,
     };
   };
 
-  const rank: Engine["rank"] = (options) => rankCandidates(options).candidates.map(({ doc, score, coverage }) => ({ doc, score, coverage }));
+  const rank: Engine["rank"] = (options) => rankCandidates(options).candidates.map(toHit);
 
   return { corpus, search, rank, get: (id) => byId.get(id) ?? null };
 }
@@ -179,15 +222,17 @@ export function createEngine(corpus: Corpus): Engine {
  * 問いの語に当たった割合が下限に届くかで決める。別の言語の文書は足さない
  * （ばらばらの文書が、ありふれた語に1つずつ当たっただけの場合を「答えられる」としないため）。
  */
-function isAnswerable(candidates: Candidate[], coverageOf: (tokens: Iterable<string>) => number): boolean {
+function isAnswerable(candidates: Candidate[], coverageOf: (matches: number[]) => number): boolean {
   const top = candidates[0];
   if (top === undefined || top.coverage < MIN_TOP_COVERAGE) return false;
-  const union = new Set(top.covered);
+  const union = [...top.matches];
   let used = 1;
   for (const candidate of candidates.slice(1, UNION_WINDOW)) {
     if (used >= UNION_SIZE) break;
     if (candidate.doc.language !== top.doc.language) continue;
-    for (const token of candidate.covered) union.add(token);
+    candidate.matches.forEach((match, index) => {
+      union[index] = Math.max(union[index] ?? 0, match);
+    });
     used += 1;
   }
   return coverageOf(union) >= ANSWERABLE_COVERAGE;
@@ -201,6 +246,7 @@ function indexDoc(doc: Doc): IndexedDoc {
     tags: doc.tags.join(" "),
     syntax: doc.syntax,
     summary: `${doc.summary} ${doc.usage}`,
+    searchTerms: doc.searchTerms.join(" "),
     code: isWholeFile ? "" : doc.code,
   };
   const frequencies = {} as Record<Field, Map<string, number>>;

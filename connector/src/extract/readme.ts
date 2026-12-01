@@ -40,6 +40,7 @@ export function extractReadme(language: LanguageId, markdown: string, sourcePath
     codeIsExcerpt: false,
     parentId: "",
     tags: partial.kind === "pitfall" ? PITFALL_TAGS : [],
+    searchTerms: [],
     version,
     added: "",
     sourcePath,

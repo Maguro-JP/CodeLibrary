@@ -1,0 +1,203 @@
+{
+  "csharp/basics/1": [
+    "文字列に変数を埋め込む",
+    "string interpolation",
+    "$ 付きの文字列リテラル",
+    "テンプレート文字列",
+    "文字列補間",
+    "変数の宣言と初期化",
+    "null なら代わりの値を使う例"
+  ],
+  "csharp/basics/10": [
+    "複数のタスクをまとめて待つ",
+    "run tasks concurrently and collect results",
+    "Promise.all に当たる書き方",
+    "バックグラウンドで処理を走らせる",
+    "トップレベルで非同期呼び出しをする",
+    "型引数に where 制約を付ける定義",
+    "when 条件とプロパティパターンの定義",
+    "private set のプロパティを持つクラス定義"
+  ],
+  "csharp/basics/2": [
+    "辞書にキーがあるか調べる",
+    "連想配列・ハッシュマップ",
+    "キーが無くても例外を出さずに取得する",
+    "KeyNotFoundException を避ける",
+    "out 引数を捨てる",
+    "discard out parameter",
+    "hash map lookup",
+    "リストと辞書を初期化する"
+  ],
+  "csharp/basics/3": [
+    "リストを昇順に並べ替える",
+    "二乗して合計する",
+    "奇数の個数を数える",
+    "2つのリストの中身が同じか比べる",
+    "sort ascending",
+    "sum of squares",
+    "count elements matching a condition",
+    "OrderBy(x => x) の短い書き方"
+  ],
+  "csharp/basics/4": [
+    "繰り返し処理",
+    "ループで条件に合う要素を飛ばす",
+    "continue でスキップする",
+    "リストの各要素を順に処理する",
+    "for each loop",
+    "iterate over a list",
+    "奇数だけを合計する",
+    "制御構文"
+  ],
+  "csharp/basics/5": [
+    "値が同じなら等しいと判定される型",
+    "value equality",
+    "non-destructive mutation",
+    "イミュータブルなオブジェクトを更新する",
+    "プロパティを1つだけ差し替えた複製",
+    "Kotlin の copy に当たる書き方",
+    "== で中身を比較できるクラス",
+    "clone with modifications"
+  ],
+  "csharp/basics/6": [
+    "型によって処理を分ける呼び出し例",
+    "負の数かどうかで文字列を返す",
+    "object の中身の型を調べて分岐する",
+    "図形の面積を求める関数を呼ぶ",
+    "type-based dispatch example",
+    "pattern matching usage"
+  ],
+  "csharp/basics/7": [
+    "ジェネリクス",
+    "総称型",
+    "ジェネリックメソッドを呼ぶ",
+    "型引数を省略して呼び出す",
+    "リストの最大値を求める",
+    "type argument inference",
+    "どの型でも使える関数"
+  ],
+  "csharp/basics/8": [
+    "クラスをインスタンス化してメソッドを呼ぶ",
+    "new でオブジェクトを作る",
+    "口座に入金する例",
+    "create an object and call methods",
+    "プロパティを読み取る",
+    "instantiate a class",
+    "オブジェクト指向の基本形"
+  ],
+  "csharp/basics/9": [
+    "try catch の書き方",
+    "文字列を数値に変換できないとき",
+    "数字でない文字列を int にすると落ちる",
+    "エラー処理",
+    "catch FormatException",
+    "parse string to int failure",
+    "例外を捕まえて処理を続ける"
+  ],
+  "csharp/cheatsheet/linq": [
+    "リストを絞り込んで変換する",
+    "filter と map に当たるメソッド",
+    "統合言語クエリ",
+    "language integrated query",
+    "SQL のようにリストを検索する",
+    "ループを書かずに配列を加工する",
+    "Java の Stream に当たるもの",
+    "条件に合う要素だけ取り出す"
+  ],
+  "csharp/cheatsheet/null-許容": [
+    "null で落ちないようにしたい",
+    "NullReferenceException",
+    "nullable reference types",
+    "null-coalescing operator",
+    "ヌルチェックを短く書きたい",
+    "型の後ろのはてなの意味",
+    "optional chaining",
+    "CS8602 警告"
+  ],
+  "csharp/cheatsheet/record": [
+    "データクラス",
+    "値オブジェクト",
+    "DTO を一行で定義する",
+    "immutable data type",
+    "レコード型",
+    "プロパティだけのクラスを短く書く",
+    "positional record",
+    "ボイラープレートを減らす"
+  ],
+  "csharp/cheatsheet/switch-式": [
+    "switch で値を返したい",
+    "switch expression",
+    "アンダースコアは default の意味",
+    "discard pattern",
+    "if-else の連続を短く書く",
+    "match 式に当たるもの",
+    "case と break を書かない分岐",
+    "型ごとに分岐する"
+  ],
+  "csharp/cheatsheet/コレクション式": [
+    "角かっこでリストを初期化する",
+    "collection expression",
+    "new List<int> { } を短く書く",
+    "配列リテラル",
+    "array literal syntax",
+    "リストを一行で作りたい",
+    "ブラケット記法の初期化"
+  ],
+  "csharp/cheatsheet/プライマリコンストラクター": [
+    "primary constructor",
+    "クラス名の後ろに引数を書く",
+    "フィールドへの代入を書かずに済ませたい",
+    "this.x = x を省略する",
+    "constructor boilerplate",
+    "Kotlin のような引数付きクラス宣言",
+    "初期化の定型文を減らす"
+  ],
+  "csharp/cheatsheet/型推論": [
+    "型を書かずに変数を宣言する",
+    "implicitly typed local variable",
+    "暗黙的に型指定された変数",
+    "右辺から型が決まる宣言",
+    "長い型名を省略したい",
+    "C++ の auto に当たるキーワード",
+    "type inference"
+  ],
+  "csharp/cheatsheet/非同期": [
+    "画面が固まらないようにしたい",
+    "UI スレッドをブロックしない",
+    "asynchronous programming",
+    "non-blocking",
+    "Promise に当たるもの",
+    "通信の完了を待つ間に他の処理を進める",
+    "Task-based Asynchronous Pattern (TAP)",
+    "並行して複数の処理を待つ"
+  ],
+  "csharp/note/1": [
+    "どのバージョンを選べばいいか",
+    "サポート期間が長い版はどれか",
+    "long-term support",
+    ".NET release schedule",
+    "新しいプロジェクトのターゲットフレームワーク",
+    "ドットネットのリリース周期",
+    "次のバージョンはいつ出るか",
+    "dotnet version to choose"
+  ],
+  "csharp/pitfall/1": [
+    "try catch しても例外が捕まらない",
+    "非同期メソッドでアプリが突然落ちる",
+    "unhandled exception crashes the process",
+    "await できないメソッド",
+    "非同期メソッドの戻り値の型は何にするか",
+    "fire and forget",
+    "クリックイベントで await を使うとき",
+    "呼び出し側で完了を待てない"
+  ],
+  "csharp/pitfall/2": [
+    "何度も問い合わせが走る",
+    "deferred execution",
+    "lazy evaluation",
+    "multiple enumeration",
+    "foreach のたびにクエリーが再実行される",
+    "IEnumerable を二回列挙すると遅い",
+    "結果をキャッシュして使い回したい",
+    "materialize the query result"
+  ]
+}

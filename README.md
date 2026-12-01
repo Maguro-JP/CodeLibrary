@@ -2,12 +2,13 @@
 
 プログラミング言語ごとの「使えるコード」を保管し、最新の書き方を学ぶためのリポジトリです。人が読んでも、AI が探しても目的のファイルにすぐ届く構造にしています。
 
-![全言語の基本サンプルを検証スクリプトで実行し、11言語すべてが PASS になった画面](docs/images/verify-all-languages-pass.png)
+![全言語の基本サンプルとスニペットを検証スクリプトで実行し、すべて PASS になって検証台帳に記録された画面](docs/images/verify-all-languages-pass.png)
 
 ## 主な機能
+- AI から蔵書を引けるコネクタ（MCP サーバー）。実行して確かめたコードだけを、確かめた日と処理系の版つきで返す（[connector/](connector/README.md)）
 - 主要11言語の早見表（各言語フォルダの README.md）
 - そのまま実行できる基本サンプル（`basics.*`）。実行すると自己検証し、最後に `OK` を出力
-- 全サンプルを一括で確かめる検証スクリプト（`scripts/verify.sh`）
+- 全サンプルを一括で確かめる検証スクリプト（`scripts/verify.sh`）。通ったファイルは検証台帳に記録される
 - 小さな実用コードの置き場（`snippets/`）
 
 ## 収録言語
@@ -34,10 +35,11 @@ flowchart LR
   B --> C[basics.* を実行・書き換えて試す]
   C --> D[使えるコードを snippets/ に保管]
   D --> E[scripts/verify.sh で壊れていないか確認]
+  E --> F[コネクタが索引に載せ、AI から引ける]
 ```
 
 ## 動作環境
-Python 3.13、Node.js 22、Go 1.24、Rust 1.97、Java 21、GCC 13、.NET 10、Kotlin 2.2 以上。TypeScript は `npx` で自動取得します（初回のみ通信が必要）。未導入の言語は検証時に SKIP と表示され、失敗扱いにはなりません。
+Python 3.13、Node.js 22（コネクタは 22.18 以上）、Go 1.24、Rust 1.97、Java 21、GCC 13、.NET 10、Kotlin 2.2 以上。TypeScript は `npx` で自動取得します（初回のみ通信が必要）。未導入の言語は検証時に SKIP と表示され、失敗扱いにはなりません。
 
 ## セットアップ
 1. リポジトリを取得します。
@@ -61,16 +63,18 @@ bash scripts/verify.sh               # 全言語を検証
 
 ## ディレクトリ構成
 ```
-languages/<言語>/   早見表 README.md と実行可能な basics.*
+languages/<言語>/   早見表 README.md、実行可能な basics.*、探すときの言葉 search-terms.json
 snippets/<言語>/    小さな実用コード（用途・使い方を先頭コメントに記載）
+connector/          蔵書を AI から引くための MCP サーバー（検証台帳 verified.json を含む）
 scripts/            検証スクリプト
-docs/               決定記録（decisions.md）と画像
+docs/               決定記録（decisions.md）、コネクタの設計、比較の記録、画像
 CLAUDE.md           AI 向けの構成ルール
 ```
 
 ## 開発者向け情報
 - 言語を追加するときは `languages/<言語>/` に README.md と basics.* を置き、`scripts/verify.sh` とこの README の表に1行ずつ足します。
 - 変更後は `bash scripts/verify.sh` が全て PASS になることを確認します。
+- コネクタの検査は `cd connector && npm install && npm run check` です（詳しくは [connector/README.md](connector/README.md)）。
 
 ## ライセンス
 未定です。
