@@ -1,37 +1,52 @@
 #!/usr/bin/env bash
-# 用途: languages/ 配下の全 basics サンプルを実行し、すべて "OK" で終わるか確かめる。
+# 用途: languages/ の基本サンプルと snippets/ のスニペットを全部実行し、すべて "OK" で終わるか確かめる。
+#       通ったファイルは検証台帳（connector/verified.json）に記録される。
+#       コネクタの索引は、この台帳と内容が一致するコードだけを載せる。
 # 使い方: bash scripts/verify.sh
 set -u
 cd "$(dirname "$0")/.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 fail=0
+results="$tmp/results.tsv"; : > "$results"
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
-run() { # $1=名前 $2=必要なコマンド $3..=実行するコマンド
-  local name="$1" need="$2"; shift 2
-  if ! command -v "$need" >/dev/null; then echo "SKIP  $name ($need が未導入)"; return; fi
+# python3 が古い版を指す環境があるため、新しい版を優先して使う
+PY="$(command -v python3.13 || command -v python3.12 || command -v python3 || echo python3)"
+
+run() { # $1=対象ファイル $2=必要なコマンド $3..=実行するコマンド
+  local file="$1" need="$2"; shift 2
+  if ! command -v "$need" >/dev/null; then
+    echo "SKIP  $file ($need が未導入)"
+    printf 'SKIP\t%s\t%s\n' "$file" "$need" >> "$results"
+    return
+  fi
   local out
   if out="$("$@" 2>&1)" && [ "$(printf '%s' "$out" | tail -n1)" = "OK" ]; then
-    echo "PASS  $name"
+    echo "PASS  $file"
+    printf 'PASS\t%s\t%s\n' "$file" "$need" >> "$results"
   else
-    echo "FAIL  $name"; printf '%s\n' "$out" | tail -n 5; fail=1
+    echo "FAIL  $file"; printf '%s\n' "$out" | tail -n 5; fail=1
+    printf 'FAIL\t%s\t%s\n' "$file" "$need" >> "$results"
   fi
 }
-run python     python3 python3 languages/python/basics.py
-run javascript node node languages/javascript/basics.js
-run typescript npx bash -c "npx --yes -p typescript@6 tsc --strict --target es2022 --module nodenext --outDir '$tmp/ts' languages/typescript/basics.ts && node '$tmp/ts/basics.js'"
-run go         go go run languages/go/basics.go
-run rust       rustc bash -c "rustc --edition 2024 -o '$tmp/rs' languages/rust/basics.rs && '$tmp/rs'"
-run java       java java languages/java/Basics.java
-run sql        python3 python3 languages/sql/run.py languages/sql/basics.sql
-run bash       bash bash languages/bash/basics.sh
-run cpp        g++ bash -c "g++ -std=c++23 -Wall -Wextra -Werror -o '$tmp/cpp' languages/cpp/basics.cpp && '$tmp/cpp'"
-run csharp     dotnet bash -c "dotnet run languages/csharp/basics.cs"
-run kotlin     kotlinc bash -c "kotlinc languages/kotlin/basics.kt -include-runtime -d '$tmp/kt.jar' 2>/dev/null && java -jar '$tmp/kt.jar' 2>/dev/null"
-# snippets: 拡張子ごとの実行方法。未対応の拡張子はここに足す
+
+# 基本サンプル。新しい言語を足したら、ここに1行足す
+run languages/python/basics.py      "$PY"   "$PY" languages/python/basics.py
+run languages/javascript/basics.js  node    node languages/javascript/basics.js
+run languages/typescript/basics.ts  npx     bash -c "npx --yes -p typescript@6 tsc --strict --target es2022 --module nodenext --outDir '$tmp/ts' languages/typescript/basics.ts && node '$tmp/ts/basics.js'"
+run languages/go/basics.go          go      go run languages/go/basics.go
+run languages/rust/basics.rs        rustc   bash -c "rustc --edition 2024 -o '$tmp/rs' languages/rust/basics.rs && '$tmp/rs'"
+run languages/java/Basics.java      java    java languages/java/Basics.java
+run languages/sql/basics.sql        "$PY"   "$PY" languages/sql/run.py languages/sql/basics.sql
+run languages/bash/basics.sh        bash    bash languages/bash/basics.sh
+run languages/cpp/basics.cpp        g++     bash -c "g++ -std=c++23 -Wall -Wextra -Werror -o '$tmp/cpp' languages/cpp/basics.cpp && '$tmp/cpp'"
+run languages/csharp/basics.cs      dotnet  bash -c "dotnet run languages/csharp/basics.cs"
+run languages/kotlin/basics.kt      kotlinc bash -c "kotlinc languages/kotlin/basics.kt -include-runtime -d '$tmp/kt.jar' 2>/dev/null && java -jar '$tmp/kt.jar' 2>/dev/null"
+
+# スニペット。拡張子ごとの実行方法。未対応の拡張子はここに足す
 for f in snippets/*/*.*; do
   [ -e "$f" ] || continue
   case "$f" in
-    *.py) run "$f" python3 python3 "$f" ;;
+    *.py) run "$f" "$PY" "$PY" "$f" ;;
     *.js|*.mjs) run "$f" node node "$f" ;;
     *.sh) run "$f" bash bash "$f" ;;
     *.go) run "$f" go go run "$f" ;;
@@ -40,8 +55,17 @@ for f in snippets/*/*.*; do
     *.cpp) run "$f" g++ bash -c "g++ -std=c++23 -Wall -Wextra -Werror -o '$tmp/snip' '$f' && '$tmp/snip'" ;;
     *.java) run "$f" java java "$f" ;;
     *.cs) run "$f" dotnet dotnet run "$f" ;;
+    *.kt) run "$f" kotlinc bash -c "kotlinc '$f' -include-runtime -d '$tmp/snip.jar' 2>/dev/null && java -jar '$tmp/snip.jar' 2>/dev/null" ;;
+    *.sql) run "$f" "$PY" "$PY" languages/sql/run.py "$f" ;;
     *.md) ;;
     *) echo "FAIL  $f (verify.sh に実行方法が未登録)"; fail=1 ;;
   esac
 done
+
+# 検証台帳の更新。TypeScript をそのまま実行できる Node（22.18 以上）があるときだけ行う
+if command -v node >/dev/null && node -e 'process.exit(process.features.typescript ? 0 : 1)' 2>/dev/null; then
+  node connector/scripts/update-ledger.ts "$results" || fail=1
+else
+  echo "NOTE  Node 22.18 以上が無いため、検証台帳（connector/verified.json）は更新していません"
+fi
 exit $fail

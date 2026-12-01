@@ -1,0 +1,199 @@
+{
+  "typescript/basics/1": [
+    "変数に型を付けて宣言する",
+    "数値の配列の型 number[]",
+    "文字列型の変数",
+    "配列の要素の型を指定する",
+    "array type syntax",
+    "declare typed variable"
+  ],
+  "typescript/basics/10": [
+    "例外からメッセージを取り出す",
+    "e.message が型エラーになる",
+    "instanceof Error で確かめる",
+    "'e' is of type 'unknown'",
+    "try catch の書き方",
+    "throw されたものが Error とは限らない",
+    "get error message in catch block",
+    "useUnknownInCatchVariables"
+  ],
+  "typescript/basics/2": [
+    "型エイリアス",
+    "type alias",
+    "オブジェクトの形を定義する",
+    "省略できるプロパティ",
+    "プロパティ名の後ろの ? の意味",
+    "型に名前を付ける",
+    "optional property",
+    "object shape definition"
+  ],
+  "typescript/basics/3": [
+    "図形の種類ごとに面積を計算する",
+    "円と長方形を1つの型で表す",
+    "文字列リテラル型",
+    "default で never に代入する書き方",
+    "種類を増やしたときの直し忘れを防ぐ",
+    "assert never pattern",
+    "switch on kind field"
+  ],
+  "typescript/basics/4": [
+    "配列の先頭要素を返す関数に型を付ける",
+    "空配列なら undefined になる戻り値",
+    "読み取り専用の配列を引数に取る",
+    "引数の配列を書き換えないと示す",
+    "first element of array typed",
+    "function with type variable T",
+    "readonly array parameter"
+  ],
+  "typescript/basics/5": [
+    "更新用（パッチ）の型を作る",
+    "一覧表示用に項目を絞った型",
+    "id と name だけの型を作る",
+    "既存の interface から部分的な型を作る例",
+    "make all fields optional example",
+    "select subset of interface fields"
+  ],
+  "typescript/basics/6": [
+    "ルート定義のオブジェクトを検証する",
+    "Record<string, string> に合うか確かめる",
+    "キー名を保ったまま値の型を検査する",
+    "パスの一覧を定数として持つ",
+    "キーの補完を残したまま型を検査する",
+    "routes object type check"
+  ],
+  "typescript/basics/7": [
+    "配列からユニオン型を作る",
+    "(typeof arr)[number]",
+    "enum を使わずに選択肢を定義する",
+    "定数配列の値だけを受け付ける型",
+    "ロール（権限）の一覧から型を作る",
+    "値と型を二重に書かない",
+    "derive union type from array",
+    "string literal union from values"
+  ],
+  "typescript/basics/8": [
+    "type guard",
+    "型ガード",
+    "typeof で型を判定する",
+    "null チェックの後は null でなくなる",
+    "Object is possibly 'null'",
+    "ユニオン型の中身を見分けて使う",
+    "string か配列かで処理を分ける",
+    "control flow analysis"
+  ],
+  "typescript/basics/9": [
+    "コンストラクターの引数でプロパティを宣言",
+    "parameter properties",
+    "private readonly なフィールド",
+    "アクセス修飾子 public / private",
+    "メソッドチェーン用に this 型を返す",
+    "getter に戻り値の型を付ける",
+    "constructor shorthand",
+    "口座クラスの例（入金と残高）"
+  ],
+  "typescript/cheatsheet/as-const": [
+    "const assertion",
+    "const アサーション",
+    "配列が string[] に広がってしまう",
+    "readonly なタプルにする",
+    "書き換えできない定数配列",
+    "widening を止める",
+    "prevent literal widening"
+  ],
+  "typescript/cheatsheet/satisfies": [
+    "型注釈を付けるとキーの補完が効かなくなる",
+    "型に合っているかだけ確かめたい",
+    "設定オブジェクトの形だけ検証したい",
+    "型アサーションを使わずに検証する",
+    "型注釈と違って推論結果が広がらない",
+    "check type without widening",
+    "validate object shape keep literal types"
+  ],
+  "typescript/cheatsheet/unknown": [
+    "型が分からない値の受け方",
+    "何でも入るが勝手には使えない型",
+    "型を確かめてからでないと使えない",
+    "そのままではプロパティにアクセスできない型",
+    "Object is of type 'unknown'",
+    "top type",
+    "safe alternative to any"
+  ],
+  "typescript/cheatsheet/ジェネリクス": [
+    "generics",
+    "総称型",
+    "type parameter",
+    "型パラメーター",
+    "山括弧の中の T は何か",
+    "any を使わずにどんな型でも受ける関数",
+    "型を後から決められる関数",
+    "テンプレートに当たるもの"
+  ],
+  "typescript/cheatsheet/ユニオン型": [
+    "union type",
+    "複数の型を受け付ける",
+    "縦棒で型をつなぐ",
+    "文字列でも数値でもよい引数",
+    "合併型 / 共用体型",
+    "A または B の型",
+    "either-or type",
+    "パイプ記号の意味（型）"
+  ],
+  "typescript/cheatsheet/ユーティリティ型": [
+    "utility types",
+    "全部のプロパティを省略可能にする",
+    "一部のプロパティだけ抜き出した型",
+    "あるプロパティを除いた型",
+    "キーと値の型を指定した辞書型",
+    "型を使い回して別の型を作る",
+    "built-in type helpers"
+  ],
+  "typescript/cheatsheet/判別可能ユニオン": [
+    "discriminated union",
+    "tagged union",
+    "タグ付きユニオン",
+    "exhaustiveness check",
+    "網羅性チェック",
+    "case の書き忘れをコンパイルエラーにする",
+    "代数的データ型 / ADT",
+    "直和型"
+  ],
+  "typescript/cheatsheet/型注釈": [
+    "type annotation",
+    "type inference",
+    "アノテーション",
+    "型はどこまで書くべきか",
+    "型を全部の変数に書く必要はあるか",
+    "型を省略しても大丈夫な場所",
+    "where to write types explicitly"
+  ],
+  "typescript/note/1": [
+    "tsconfig の推奨設定",
+    "厳格モード",
+    "ts-node や tsx なしで実行する",
+    "コンパイルせずに TypeScript を動かす",
+    "node で TS ファイルを直接動かせるバージョン",
+    "トランスパイル不要の実行",
+    "type stripping",
+    "run TypeScript file without build step"
+  ],
+  "typescript/pitfall/1": [
+    "型エラーが出なくなって実行時に落ちる",
+    "とりあえず型エラーを消したい",
+    "as any でごまかす",
+    "型安全性が失われる",
+    "コンパイルは通るのに間違いに気付けない",
+    "型が決められないときの選び方",
+    "escape hatch type",
+    "type checking silently disabled"
+  ],
+  "typescript/pitfall/2": [
+    "型を付けたのに実行時に違う値が来る",
+    "JSON.parse の結果を信用してよいか",
+    "fetch したデータの型を保証したい",
+    "as で型を付けても中身は検査されない",
+    "interface は JavaScript に残らない",
+    "スキーマバリデーション",
+    "type erasure",
+    "runtime validation"
+  ]
+}

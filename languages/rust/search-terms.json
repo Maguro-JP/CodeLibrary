@@ -1,0 +1,215 @@
+{
+  "rust/basics/1": [
+    "構造体の定義",
+    "コンストラクターの書き方",
+    "クラスに当たるもの",
+    "メソッドを定義する",
+    "associated function new",
+    "derive Debug Clone PartialEq",
+    "&self を取る関数",
+    "define methods on a type"
+  ],
+  "rust/basics/10": [
+    "unwrap_or で無いときの値を決める",
+    "if let で中身を取り出す",
+    "キーが無ければ 0 として扱う",
+    "default value when None",
+    "値があるときだけ処理する",
+    ".copied() で参照を値にする",
+    "pattern match on Some"
+  ],
+  "rust/basics/11": [
+    "to_string() で文字列にする",
+    "enum のバリアントを作って関数に渡す",
+    "is_err で失敗を確かめる",
+    "assert_eq! で結果を検証する",
+    "Type::new の呼び出し例",
+    "&str を受け取り長さを返す関数",
+    "call an associated function with ::",
+    "compare a Result with Ok"
+  ],
+  "rust/basics/2": [
+    "println! で自作の型を表示したい",
+    "doesn't implement std::fmt::Display",
+    "toString に当たるものを実装する",
+    "write! マクロ",
+    "fmt::Formatter",
+    "{} で出力できる型にする",
+    "custom string representation"
+  ],
+  "rust/basics/3": [
+    "図形の種類ごとに面積を計算する",
+    "バリアントからフィールドを取り出す",
+    "destructure enum variant fields",
+    "タプル型と構造体型のバリアント",
+    "std::f64::consts::PI",
+    "pattern matching example",
+    "円と長方形を1つの型で表す"
+  ],
+  "rust/basics/4": [
+    "文字列を整数に変換する",
+    "ParseIntError",
+    "turbofish",
+    "parse a string to an integer",
+    "数値に変換できない入力の扱い",
+    "parse::<i32>()",
+    "2つの文字列を数値として足す"
+  ],
+  "rust/basics/5": [
+    "型パラメーターに制約を付ける",
+    "ジェネリクス",
+    "トレイト境界",
+    "最大値を求める関数",
+    "PartialOrd + Copy",
+    "cannot be applied to type T",
+    "空のスライスなら None を返す",
+    "find the largest element in a slice"
+  ],
+  "rust/basics/6": [
+    "format! に変数名を直接埋め込む",
+    "inline format args",
+    "文字列補間",
+    "string interpolation",
+    "カウンターを 1 増やす",
+    "+= で値を更新する例",
+    "{name} のように波かっこへ変数を書く"
+  ],
+  "rust/basics/7": [
+    "関数に渡したあとも変数を使い続けたい",
+    "String を参照で関数に渡す例",
+    "String::from",
+    "pass a String by reference",
+    "ムーブと参照渡しを見比べる",
+    "文字列の長さを借用で調べる",
+    "move vs borrow example"
+  ],
+  "rust/basics/8": [
+    "各要素を2乗した配列を作る",
+    "合計を求める sum",
+    "クロージャーの書き方 |n|",
+    "vec! マクロ",
+    "可変長配列",
+    "sum elements of a vector",
+    "collect の型注釈",
+    "dynamic array"
+  ],
+  "rust/basics/9": [
+    "辞書や連想配列",
+    "dictionary",
+    "キーが無ければ初期値を入れて加算",
+    "entry API",
+    "or_insert",
+    "insert or update a map value",
+    "キーごとに数を足し込む",
+    "key-value collection"
+  ],
+  "rust/cheatsheet/null-の代わり": [
+    "nil や undefined に当たるもの",
+    "値が無いかもしれない変数の型",
+    "nullable type",
+    "Maybe 型",
+    "Optional",
+    "NullPointerException を防ぐ",
+    "空を表す値",
+    "missing value"
+  ],
+  "rust/cheatsheet/イテレーター": [
+    "for を使わずに要素を変換する",
+    "メソッドチェーン",
+    "リスト内包表記に当たるもの",
+    "transform each element of a collection",
+    "iterator adapter",
+    "LINQ や stream API に当たるもの",
+    "ゼロコスト抽象化",
+    "functional style"
+  ],
+  "rust/cheatsheet/エラー": [
+    "question mark operator",
+    "try catch に当たる書き方",
+    "error propagation",
+    "失敗するかもしれない関数の戻り値の型",
+    "Ok と Err",
+    "例外を投げる代わりの仕組み",
+    "早期リターンで失敗を返す",
+    "exception handling"
+  ],
+  "rust/cheatsheet/トレイト": [
+    "protocol や型クラスに当たるもの",
+    "抽象クラスの代わり",
+    "複数の型に同じメソッドを持たせる",
+    "implement a trait for a type",
+    "typeclass",
+    "interface",
+    "polymorphism",
+    "型に機能を後付けする"
+  ],
+  "rust/cheatsheet/借用": [
+    "参照渡し",
+    "アンパサンドの意味",
+    "pass by reference",
+    "mutable reference",
+    "borrowing",
+    "読み取り用と書き換え用の参照",
+    "shared and exclusive references",
+    "reference vs owned value"
+  ],
+  "rust/cheatsheet/列挙型": [
+    "switch 文に当たるもの",
+    "代数的データ型",
+    "tagged union",
+    "sum type",
+    "non-exhaustive patterns",
+    "網羅性チェック",
+    "場合分けの書き忘れを防ぐ",
+    "直和型"
+  ],
+  "rust/cheatsheet/変数": [
+    "cannot assign twice to immutable variable",
+    "再代入できない",
+    "immutable by default",
+    "値を書き換えられるようにする",
+    "ミュータブル イミュータブル",
+    "variable declaration keyword",
+    "宣言した変数を後から更新したい",
+    "E0384"
+  ],
+  "rust/cheatsheet/所有権": [
+    "代入したら元の変数が使えなくなった",
+    "move semantics",
+    "ownership",
+    "ムーブ",
+    "コピーではなく移動になる",
+    "値を別の変数に渡すとどうなる",
+    "変数の代入でコピーされない理由"
+  ],
+  "rust/note/1": [
+    "パッケージマネージャー",
+    "ビルドツール",
+    "rustc を直接呼ばない",
+    "プロジェクトのひな形を作る",
+    "テストを実行するコマンド",
+    "create a new project",
+    "run unit tests",
+    "build tool"
+  ],
+  "rust/pitfall/1": [
+    "use of moved value",
+    "borrow of moved value",
+    "cannot borrow as mutable more than once",
+    "E0382",
+    "E0499",
+    "borrow checker",
+    "同時に2つの &mut を作れない",
+    "ムーブ済みの値を使ってしまった"
+  ],
+  "rust/pitfall/2": [
+    "called Result::unwrap() on an Err value",
+    "called Option::unwrap() on a None value",
+    "thread 'main' panicked",
+    "panic で落ちる",
+    "プログラムが突然終了する",
+    "クラッシュさせずに失敗を扱う",
+    "avoid panics in production",
+    "パニック"
+  ]
+}

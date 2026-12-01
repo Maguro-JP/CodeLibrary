@@ -1,0 +1,198 @@
+{
+  "javascript/basics/1": [
+    "定数を宣言する",
+    "再代入できない変数",
+    "後から値を変える変数の宣言",
+    "値を変えないものと変えるものの書き分け",
+    "カウンター用の変数を用意する",
+    "declare a constant",
+    "immutable binding vs reassignable"
+  ],
+  "javascript/basics/10": [
+    "JSON の読み込み失敗を捕まえる",
+    "try catch の書き方",
+    "一定時間待つ sleep 関数を作る",
+    "setTimeout を Promise にする",
+    "エラーの種類を instanceof で見分ける",
+    "async IIFE（即時実行関数）",
+    "SyntaxError: Unexpected token in JSON",
+    "promisify setTimeout / delay helper"
+  ],
+  "javascript/basics/2": [
+    "文字列に変数を埋め込む",
+    "バッククォートで囲む文字列",
+    "${} の書き方",
+    "テンプレートリテラル / テンプレート文字列",
+    "+ で連結せずに文字列を作る",
+    "f-string に当たるもの",
+    "string interpolation",
+    "backtick strings"
+  ],
+  "javascript/basics/3": [
+    "0 と \"0\" が等しくなる例",
+    "!== で等しくないことを確かめる",
+    "数値と文字列を比べた結果を実行して確認",
+    "等価演算子の動作確認コード",
+    "strict inequality operator",
+    "double equals surprising result"
+  ],
+  "javascript/basics/4": [
+    "全要素を2倍にする",
+    "偶数だけ取り出す",
+    "配列の合計を求める",
+    "高階関数",
+    "アロー関数をメソッドに渡す",
+    "コールバック関数を受け取るメソッド",
+    "double every element / sum an array",
+    "sum with accumulator and initial value"
+  ],
+  "javascript/basics/5": [
+    "オブジェクトをコピーして一部だけ書き換える",
+    "元のオブジェクトを変えずに更新する",
+    "スプレッド構文",
+    "三点リーダー ... の意味",
+    "あるキーを除いたオブジェクトを作る",
+    "プロパティ名の省略記法 { name }",
+    "shorthand property names",
+    "shallow copy with one field changed"
+  ],
+  "javascript/basics/6": [
+    "設定値が無いときに既定のポート番号を使う",
+    "null のプロパティを読んでも例外にならない",
+    "途中が null なら undefined が返る",
+    "未設定の項目に初期値を当てる",
+    "オプショナルチェイニング",
+    "ヌル合体",
+    "fallback when config value missing",
+    "undefined instead of TypeError"
+  ],
+  "javascript/basics/7": [
+    "引数を省略したときの値を決める",
+    "デフォルト引数",
+    "関数宣言 function の書き方",
+    "引数が undefined のときの初期値",
+    "既定値付きの仮引数",
+    "optional parameter with fallback value",
+    "default arguments"
+  ],
+  "javascript/basics/8": [
+    "クラスの定義とインスタンス化 new",
+    "getter の書き方",
+    "メソッドチェーン（this を返す）",
+    "カウンタークラスの例",
+    "get で読み取り専用の値を公開する",
+    "class with getter and method chaining",
+    "fluent interface"
+  ],
+  "javascript/basics/9": [
+    "配列をキーごとにグループ分けする",
+    "重複を取り除く",
+    "ユニークな要素の数を数える",
+    "偶数と奇数に分類する",
+    "lodash なしでグループ化",
+    "group array items by key",
+    "remove duplicates / unique count"
+  ],
+  "javascript/cheatsheet/private": [
+    "非公開のプロパティ",
+    "カプセル化",
+    "ハッシュ記号で始まるフィールド名",
+    "アンダースコア _ の慣習の代わり",
+    "外部から書き換えられたくない値",
+    "アクセス修飾子に当たるもの",
+    "encapsulation / hidden member",
+    "class member visibility"
+  ],
+  "javascript/cheatsheet/分割代入": [
+    "destructuring assignment",
+    "オブジェクトのプロパティを変数に取り出す",
+    "残りのプロパティをまとめて受け取る",
+    "rest properties",
+    "obj.a を何度も書きたくない",
+    "アンパック / unpacking",
+    "波括弧で受け取る代入"
+  ],
+  "javascript/cheatsheet/変数": [
+    "宣言キーワードの選び方",
+    "古い宣言の書き方をやめる理由",
+    "ブロックの外から見えてしまう宣言",
+    "ES2015 (ES6) の宣言",
+    "variable declaration keywords",
+    "legacy declaration keyword"
+  ],
+  "javascript/cheatsheet/安全なアクセス": [
+    "optional chaining",
+    "nullish coalescing",
+    "オプショナルチェーン",
+    "Null 合体演算子",
+    "Cannot read properties of undefined",
+    "値が無いときの代わりの値を決める",
+    "ネストしたプロパティを安全に読む",
+    "safe navigation operator"
+  ],
+  "javascript/cheatsheet/比較": [
+    "strict equality",
+    "厳密等価演算子",
+    "イコール2つと3つの違い",
+    "数値と文字列が等しいと判定されてしまう",
+    "loose equality vs strict",
+    "type coercion",
+    "triple equals"
+  ],
+  "javascript/cheatsheet/配列操作": [
+    "for ループを使わずにリストを処理する",
+    "各要素を変換する・条件で絞る・合計する",
+    "イミュータブルな書き方",
+    "forEach と push の代わり",
+    "変換・抽出・畳み込み",
+    "functional array methods",
+    "immutable array operations"
+  ],
+  "javascript/cheatsheet/非同期": [
+    "複数の処理を並行して待つ",
+    "入れ子のコールバックを平らにする",
+    "処理が終わるのを待ってから次へ進む",
+    "then のつなぎ過ぎを避ける",
+    "callback hell",
+    "asynchronous programming",
+    "run tasks concurrently and wait"
+  ],
+  "javascript/cheatsheet/非破壊ソート": [
+    "配列を壊さずに並べ替えたい",
+    "並べ替えたら元の配列まで変わった",
+    "[...arr].sort() の代わり",
+    "並べ替えた新しい配列を得る",
+    "sort without mutating",
+    "immutable sort",
+    "copy and sort array"
+  ],
+  "javascript/note/1": [
+    "型のある JavaScript",
+    "これから始めるならどちらの言語で書くか",
+    "TS と JS のどちらを選ぶか",
+    "新しいプロジェクトの言語選び",
+    "JS のまま書き続けてよいか",
+    "静的型付けを導入するか",
+    "should new projects use typed JS"
+  ],
+  "javascript/pitfall/1": [
+    "this が undefined になる",
+    "メソッドを渡したら動かなくなった",
+    "イベントハンドラーの中で this が違う",
+    "setTimeout に渡した関数で this が変わる",
+    "bind(this) を書かずに済ませる",
+    "レキシカルな this",
+    "lost this context",
+    "arrow function vs regular function"
+  ],
+  "javascript/pitfall/2": [
+    "小数の計算が合わない",
+    "0.30000000000000004",
+    "お金の計算で誤差が出る",
+    "丸め誤差",
+    "整数型と小数型の区別が無い",
+    "IEEE 754 倍精度",
+    "floating point rounding error",
+    "why is decimal math inaccurate"
+  ]
+}

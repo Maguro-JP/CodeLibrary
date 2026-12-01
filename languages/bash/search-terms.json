@@ -1,0 +1,200 @@
+{
+  "bash/basics/1": [
+    "文字列の中に変数を埋め込む",
+    "${name} の波かっこ",
+    "string interpolation",
+    "文字列が等しいか比較する",
+    "変数をつなげてメッセージを作る",
+    "compare two strings for equality",
+    "concatenate strings"
+  ],
+  "bash/basics/10": [
+    "set -e でもスクリプトを止めたくない",
+    "エラーを無視して続行する",
+    "|| true",
+    "標準エラー出力を捨てる 2>/dev/null",
+    "コマンドが失敗したら代わりの値を使う",
+    "fallback value when a command fails",
+    "ignore a command failure",
+    "存在しないディレクトリを ls したとき"
+  ],
+  "bash/basics/2": [
+    "未定義の変数を参照する例",
+    "空か未設定のときに使う値",
+    "parameter expansion default",
+    "use default if variable is empty",
+    "デフォルト値を試すコード",
+    ":- の使用例"
+  ],
+  "bash/basics/3": [
+    "行数を数える wc -l",
+    "パイプの結果を変数に入れる",
+    "count lines of output",
+    "数値が等しいか比べる",
+    "かっこ付きの計算式",
+    "printf で複数行を出力する",
+    "numeric comparison"
+  ],
+  "bash/basics/4": [
+    "要素数を調べる ${#arr[@]}",
+    "添字で要素を取り出す",
+    "キーで値を引く",
+    "length of an array",
+    "最初の要素を読む",
+    "get array element by index",
+    "-eq で数値を比較する"
+  ],
+  "bash/basics/5": [
+    "配列を for で回す",
+    "奇数だけ合計する",
+    "if then fi の書き方",
+    "for in do done",
+    "余りを求める %",
+    "iterate over array elements",
+    "変数に数値を足し込む",
+    "繰り返し処理"
+  ],
+  "bash/basics/6": [
+    "return で文字列を返せない",
+    "大文字に変換する ^^",
+    "引数 $1 を受け取る",
+    "define a function",
+    "convert string to uppercase",
+    "呼び出し結果を $( ) で受け取る",
+    "echo で値を返す"
+  ],
+  "bash/basics/7": [
+    "拡張子を取り除く",
+    "拡張子だけ取り出す",
+    "get file extension",
+    "remove suffix from filename",
+    "% と ## のパラメーター展開",
+    "basename を使わずにファイル名を加工",
+    "strip file extension",
+    "前方・後方のパターンを削除"
+  ],
+  "bash/basics/8": [
+    "switch 文に当たるもの",
+    "パターンで分岐する",
+    "拡張子ごとに処理を変える",
+    "ワイルドカードで場合分け",
+    "esac",
+    "pattern matching on a string",
+    "どれにも当てはまらないときの *)",
+    "if elif を並べたくない"
+  ],
+  "bash/basics/9": [
+    "mktemp",
+    "作業用ファイルを安全に作る",
+    "temp file deleted on exit",
+    "/tmp にゴミを残さない",
+    "リダイレクト > でファイルに書く",
+    "grep -c で一致行を数える",
+    "temporary file"
+  ],
+  "bash/cheatsheet/コマンド置換": [
+    "コマンドの結果を変数に代入",
+    "バッククォートの代わり",
+    "command substitution",
+    "capture command output",
+    "実行結果を文字列として取り込む",
+    "backticks",
+    "標準出力を受け取る"
+  ],
+  "bash/cheatsheet/変数": [
+    "command not found になる代入",
+    "x = 1 と書くとエラー",
+    "assign a value to a variable",
+    "ドル記号で値を参照する",
+    "代入の書き方",
+    "variable assignment syntax",
+    "スペースを入れたら動かない"
+  ],
+  "bash/cheatsheet/安全設定": [
+    "strict mode",
+    "exit on error",
+    "errexit nounset",
+    "コマンドが失敗しても先へ進んでしまう",
+    "パイプの途中の失敗に気付きたい",
+    "未定義の変数を使ったら止めたい",
+    "スクリプトの先頭に書くおまじない",
+    "fail fast"
+  ],
+  "bash/cheatsheet/後始末": [
+    "スクリプト終了時に必ず走る処理",
+    "finally や defer に当たるもの",
+    "cleanup on exit",
+    "クリーンアップ",
+    "exit handler",
+    "atexit",
+    "エラーで止まっても片付けたい"
+  ],
+  "bash/cheatsheet/既定値": [
+    "デフォルト値",
+    "環境変数が無いときの代わりの値",
+    "unbound variable を避ける",
+    "コロンハイフン",
+    "fallback value for a variable",
+    "引数を省略したときの初期値",
+    "default value for unset variable"
+  ],
+  "bash/cheatsheet/条件": [
+    "角かっこ1つと2つの違い",
+    "test コマンド",
+    "double brackets",
+    "single vs double square brackets",
+    "unary operator expected",
+    "二重角かっこ",
+    "if の判定式に使う記法"
+  ],
+  "bash/cheatsheet/算術": [
+    "足し算 引き算 掛け算",
+    "小数の計算ができない",
+    "arithmetic expansion",
+    "expr や let の代わり",
+    "数値計算",
+    "integer math",
+    "double parentheses",
+    "$(( )) で計算する"
+  ],
+  "bash/cheatsheet/配列": [
+    "リストを作る",
+    "辞書 ハッシュ マップ",
+    "dictionary",
+    "複数の値を1つの変数に入れる",
+    "全要素を展開する",
+    "associative array",
+    "key-value を扱う",
+    "expand all elements of an array"
+  ],
+  "bash/note/1": [
+    "リンター",
+    "lint",
+    "スクリプトの間違いを実行前に見つける",
+    "構文や書き方のチェックツール",
+    "シェルスクリプトが大きくなりすぎた",
+    "when to stop using shell scripts",
+    "別の言語に書き直す目安",
+    "static analysis"
+  ],
+  "bash/pitfall/1": [
+    "word splitting",
+    "スペース入りのファイル名で失敗する",
+    "ダブルクォート忘れ",
+    "too many arguments",
+    "SC2086",
+    "引数が複数に分かれてしまう",
+    "unquoted variable",
+    "quote your variables"
+  ],
+  "bash/pitfall/2": [
+    "ルートディレクトリを消してしまう事故",
+    "変数が空のまま削除コマンドを実行",
+    "parameter null or not set",
+    "コロンクエスチョン",
+    "全部消えた",
+    "空なら即エラーにする展開",
+    "dangerous delete with empty variable",
+    "wipe the whole filesystem by accident"
+  ]
+}

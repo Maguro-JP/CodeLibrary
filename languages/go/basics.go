@@ -14,7 +14,7 @@ func check(c bool, msg string) {
 	}
 }
 
-// Struct + method (Go にクラスは無く、型にメソッドを付ける)
+// 1. Struct + method (Go にクラスは無く、型にメソッドを付ける)
 type Item struct {
 	Title string
 	Price int
@@ -22,10 +22,10 @@ type Item struct {
 
 func (i Item) WithTax() int { return i.Price * 110 / 100 }
 
-// Interface は「実装宣言」不要。メソッドを持てば満たす (暗黙的実装)
+// 2. Interface は「実装宣言」不要。メソッドを持てば満たす (暗黙的実装)
 type Pricer interface{ WithTax() int }
 
-// Errors are values (例外ではなく戻り値で返す)
+// 3. Errors are values (例外ではなく戻り値で返す)
 var ErrNotFound = errors.New("not found")
 
 func find(m map[string]int, k string) (int, error) {
@@ -36,7 +36,7 @@ func find(m map[string]int, k string) (int, error) {
 	return v, nil
 }
 
-// Generics (1.18+)
+// 4. Generics (1.18+)
 func Map[T, U any](xs []T, f func(T) U) []U {
 	out := make([]U, 0, len(xs))
 	for _, x := range xs {
@@ -46,36 +46,36 @@ func Map[T, U any](xs []T, f func(T) U) []U {
 }
 
 func main() {
-	// Variables: := は宣言+代入 (関数内のみ)
+	// 5. Variables: := は宣言+代入 (関数内のみ)
 	name := "Ada"
 	var age int = 36
 	check(fmt.Sprintf("%s:%d", name, age) == "Ada:36", "fmt")
 
-	// Slices & maps
+	// 6. Slices & maps
 	nums := []int{3, 1, 2}
 	sorted := slices.Sorted(slices.Values(nums))
 	check(slices.Equal(sorted, []int{1, 2, 3}), "sort")
 	stock := map[string]int{"pen": 5}
 
-	// for は唯一のループ構文。range over int (1.22+)
+	// 7. for は唯一のループ構文。range over int (1.22+)
 	sum := 0
 	for i := range 4 {
 		sum += i
 	}
 	check(sum == 6, "range")
 
-	// Error handling
+	// 8. Error handling (errors.Is で原因を判定)
 	_, err := find(stock, "ink")
 	check(errors.Is(err, ErrNotFound), "errors.Is")
 
+	// 9. 定義した interface と generics を使う
 	var p Pricer = Item{"pen", 100}
 	check(p.WithTax() == 110, "interface")
 
 	upper := Map([]string{"a", "b"}, strings.ToUpper)
 	check(strings.Join(upper, "") == "AB", "generics")
 
-	// defer は関数終了時に実行 (後片付けに使う)
-	// Goroutine + channel (並行処理)
+	// 10. Goroutine + channel (並行処理)。defer は関数終了時に実行 (後片付けに使う)
 	ch := make(chan int)
 	go func() {
 		defer close(ch)

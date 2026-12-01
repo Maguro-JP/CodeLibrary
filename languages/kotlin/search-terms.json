@@ -1,0 +1,226 @@
+{
+  "kotlin/basics/1": [
+    "データクラスにメソッドを足す例",
+    "税込み価格を計算する型の例",
+    "プロパティをコンストラクター引数で宣言する",
+    "商品名と価格をまとめて持つ型",
+    "value object with a method",
+    "POJO を短く書く"
+  ],
+  "kotlin/basics/10": [
+    "繰り返し処理",
+    "0 から n-1 までループする",
+    "終端を含まない数列",
+    "half-open range",
+    "カウンター付きのループ",
+    "range loop",
+    "ループで合計を求める",
+    "..< と同じ意味の書き方"
+  ],
+  "kotlin/basics/11": [
+    "new を書かずにインスタンスを作る",
+    "copy で一部の値だけ変える",
+    "名前付き引数",
+    "named argument",
+    "メソッドチェーンで続けて呼ぶ",
+    "空リストを渡すと null が返る例",
+    "宣言したクラスを呼び出す側のコード",
+    "instantiate without new"
+  ],
+  "kotlin/basics/12": [
+    "文字列を数値に変換する",
+    "数字でない文字列を変換して失敗したとき",
+    "try catch を書かずにエラーを扱う",
+    "NumberFormatException",
+    "safe string to int conversion",
+    "エラー処理",
+    "変換できなければ null を返す",
+    "失敗を値として受け取る"
+  ],
+  "kotlin/basics/2": [
+    "代数的データ型",
+    "直和型を表現したい",
+    "algebraic data type",
+    "tagged union / discriminated union",
+    "'when' expression must be exhaustive",
+    "else を書かずに全種類を網羅する",
+    "図形の面積を型ごとに計算する",
+    "Rust の enum のような型"
+  ],
+  "kotlin/basics/3": [
+    "String に自作の関数を生やす例",
+    "文字列を大文字にして ! を付ける",
+    "式本体の関数 (= で書く)",
+    "single-expression function",
+    "uppercase で大文字に変換",
+    "add custom function to String"
+  ],
+  "kotlin/basics/4": [
+    "ジェネリクス",
+    "総称型",
+    "型パラメーターに上限を付ける",
+    "upper bound constraint",
+    "リストの最大値を求める",
+    "空リストなら null を返す関数",
+    "どの型でも使える関数",
+    "generic function"
+  ],
+  "kotlin/basics/5": [
+    "カプセル化",
+    "encapsulation",
+    "セッターを非公開にする",
+    "読み取りだけ公開するプロパティ",
+    "カスタム getter の計算プロパティ",
+    "computed property",
+    "apply で自分自身を返してチェーンする",
+    "口座残高を管理するクラスの例"
+  ],
+  "kotlin/basics/6": [
+    "文字列に変数を埋め込む",
+    "string template",
+    "文字列補間",
+    "ドル記号で値を展開する",
+    "カウンターを 1 増やす",
+    "declare and increment a counter",
+    "定数と変数を宣言する例"
+  ],
+  "kotlin/basics/7": [
+    "null なら代わりの値を使う例",
+    "セーフコール",
+    "safe call operator",
+    "optional chaining",
+    "null かもしれない文字列の長さを取る",
+    "default value when null",
+    "nullable な変数を宣言する"
+  ],
+  "kotlin/basics/8": [
+    "リストを昇順に並べ替える",
+    "二乗の合計を求める",
+    "偶数と奇数にグループ分けする",
+    "連想配列・辞書を作る",
+    "to でキーと値のペアを書く",
+    "マップに値を追加・更新する",
+    "キーが無いときの既定値",
+    "group by key"
+  ],
+  "kotlin/basics/9": [
+    "分岐の結果を変数に代入する",
+    "数値が範囲内かで場合分けする",
+    "件数に応じて文言を切り替える",
+    "conditional expression returning a value",
+    "else 分岐を付けた例",
+    "サイズで empty / small / large を判定"
+  ],
+  "kotlin/cheatsheet/data-class": [
+    "データクラス",
+    "DTO や値オブジェクトを一行で書く",
+    "Java の record に当たるもの",
+    "一部だけ変えた複製を作りたい",
+    "equals や toString を手書きしない",
+    "value holder type",
+    "構造体のような型"
+  ],
+  "kotlin/cheatsheet/null-安全": [
+    "null で落ちないようにしたい",
+    "ヌルチェックを短く書く",
+    "nullable type",
+    "Elvis operator",
+    "null 合体演算子に当たるもの",
+    "型の後ろのはてなの意味",
+    "オプショナル型に当たるもの",
+    "null safety"
+  ],
+  "kotlin/cheatsheet/sealed": [
+    "シールドクラス",
+    "sealed class",
+    "継承できる型を限定する",
+    "種類の追加忘れをビルド時に見つけたい",
+    "closed type hierarchy",
+    "網羅性チェック",
+    "exhaustiveness check"
+  ],
+  "kotlin/cheatsheet/when": [
+    "switch 文に当たるもの",
+    "switch case の書き方",
+    "if-else if の連続を置き換える",
+    "match 式に当たるもの",
+    "switch statement equivalent",
+    "多方向の条件分けを簡潔に書く",
+    "数値の範囲で条件分けする"
+  ],
+  "kotlin/cheatsheet/スマートキャスト": [
+    "smart cast",
+    "型チェックの後にキャストを書かない",
+    "instanceof に当たる書き方",
+    "as でキャストしなくてよい理由",
+    "ダウンキャストを省略する",
+    "type check then use without cast",
+    "flow-sensitive typing"
+  ],
+  "kotlin/cheatsheet/ラムダ": [
+    "無名関数の書き方",
+    "anonymous function",
+    "波かっこで関数を渡す",
+    "trailing lambda",
+    "暗黙の引数名",
+    "高階関数に処理を渡す",
+    "higher-order function",
+    "アロー関数に当たる書き方"
+  ],
+  "kotlin/cheatsheet/変数": [
+    "定数を宣言したい",
+    "Val cannot be reassigned",
+    "immutable variable",
+    "Java の final に当たるキーワード",
+    "let と const のような使い分け",
+    "あとから値を書き換えられない宣言",
+    "read-only vs mutable declaration"
+  ],
+  "kotlin/cheatsheet/拡張関数": [
+    "extension function",
+    "ライブラリのクラスに関数を追加したい",
+    "継承せずに機能を増やす",
+    "C# の拡張メソッドに当たるもの",
+    "Utils クラスの static 関数の代わり",
+    "レシーバー型を付けた関数宣言"
+  ],
+  "kotlin/note/1": [
+    "コンパイルに時間がかかる",
+    "バージョン 2.0 で何が変わったか",
+    "faster compilation",
+    "コンパイル時間を短くしたい",
+    "what's new in 2.x",
+    "最近のバージョン事情",
+    "build performance"
+  ],
+  "kotlin/note/2": [
+    "プロジェクトの始め方",
+    "ビルドには何を使うか",
+    "async / await に当たる仕組み",
+    "asynchronous programming library",
+    "待ち時間のある処理をどう書くか",
+    "並行処理は何で書くか",
+    "build tool for real projects",
+    "kotlinc 以外でのビルド方法"
+  ],
+  "kotlin/pitfall/1": [
+    "not-null assertion",
+    "NullPointerException",
+    "ビックリマーク2つの意味",
+    "double bang operator",
+    "強制アンラップ",
+    "null でないと言い切る書き方",
+    "非 null アサーション",
+    "NPE でアプリが止まる"
+  ],
+  "kotlin/pitfall/2": [
+    "リストに要素を追加できない",
+    "Unresolved reference: add",
+    "add メソッドが見つからない",
+    "immutable list",
+    "要素を追加・削除できるリストを作る",
+    "ArrayList に当たるもの",
+    "可変リスト",
+    "add or remove elements after creation"
+  ]
+}

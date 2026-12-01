@@ -1,0 +1,222 @@
+{
+  "go/basics/1": [
+    "レシーバーの書き方",
+    "構造体にフィールドを定義する",
+    "オブジェクト指向っぽく書きたい",
+    "method receiver syntax",
+    "define a type with fields",
+    "値レシーバーの例",
+    "class 相当の書き方"
+  ],
+  "go/basics/10": [
+    "無名関数を go で起動する例",
+    "送り終えたら close で閉じる",
+    "for range で受信し続ける",
+    "finally の代わりになる書き方",
+    "receive results from a background worker",
+    "close a channel when done sending",
+    "make(chan int)",
+    "関数を抜けるときに必ず実行したい"
+  ],
+  "go/basics/2": [
+    "implements キーワードは無い",
+    "インターフェースを定義するコード",
+    "メソッド1つだけの抽象型",
+    "declare an interface type",
+    "抽象メソッドの宣言",
+    "type で抽象的な型を作る例"
+  ],
+  "go/basics/3": [
+    "errors.New で独自のエラーを作る",
+    "sentinel error",
+    "センチネルエラー",
+    "複数の値を返す関数",
+    "return a value and an error",
+    "成功時は nil を返す",
+    "見つからないときに失敗を返す関数",
+    "multiple return values"
+  ],
+  "go/basics/4": [
+    "型パラメーター",
+    "type parameters",
+    "ジェネリクス",
+    "any 制約",
+    "どんな型でも使える関数を書く",
+    "関数を引数に受け取る関数",
+    "map 関数を自作する",
+    "テンプレートや総称型に当たるもの"
+  ],
+  "go/basics/5": [
+    "var で型を明示して宣言する",
+    "Sprintf で文字列を組み立てる",
+    "文字列に数値を埋め込む",
+    "format a string with %s and %d",
+    "string formatting",
+    "var と := を並べた例",
+    "printf 形式の書式指定"
+  ],
+  "go/basics/6": [
+    "スライスを昇順に並べ替える",
+    "slices.Sorted",
+    "sort without modifying the original slice",
+    "2つのスライスが同じか比べる",
+    "slices.Equal",
+    "map リテラルで初期値を入れる",
+    "compare two slices for equality"
+  ],
+  "go/basics/7": [
+    "0 から n-1 まで数える",
+    "指定回数だけ繰り返す例",
+    "i := 0; i < n; i++ を短く書く",
+    "repeat n times",
+    "sum numbers in a loop",
+    "カウンターを足し込んで合計を出す",
+    "counting loop"
+  ],
+  "go/basics/8": [
+    "エラーの種類を見分ける",
+    "== で比べても一致しない",
+    "check if an error is a specific error",
+    "compare wrapped error to sentinel",
+    "not found かどうかで分岐したい",
+    "ブランク識別子 _ で戻り値を捨てる",
+    "包まれたエラーの中身を調べる"
+  ],
+  "go/basics/9": [
+    "構造体を抽象型の変数に代入する",
+    "ポリモーフィズム",
+    "型引数を省略して呼ぶ",
+    "call a generic function",
+    "strings.ToUpper で大文字にする",
+    "strings.Join で連結する",
+    "スライスの全要素に関数を適用する",
+    "polymorphism"
+  ],
+  "go/cheatsheet/インターフェース": [
+    "ダックタイピング",
+    "duck typing",
+    "structural typing",
+    "implements を書かなくてよい",
+    "トレイトやプロトコルに当たるもの",
+    "抽象型",
+    "satisfy an interface implicitly",
+    "どうすれば interface を実装したことになる"
+  ],
+  "go/cheatsheet/エラー": [
+    "try catch は無い",
+    "throw に当たる書き方",
+    "exception handling",
+    "nil チェックを毎回書く",
+    "error handling idiom",
+    "失敗を呼び出し元に知らせる",
+    "関数が失敗したかどうか調べる"
+  ],
+  "go/cheatsheet/エラーの包み": [
+    "wrap an error with context",
+    "エラーラッピング",
+    "error wrapping",
+    "メッセージに情報を付け足して返す",
+    "どこで失敗したか分かるようにしたい",
+    "エラーチェーン",
+    "%w verb"
+  ],
+  "go/cheatsheet/スライス": [
+    "リストに要素を追加する",
+    "dynamic array",
+    "配列の末尾に足す",
+    "push に当たる関数",
+    "ArrayList や Vec に当たるもの",
+    "要素数が決まっていない並び",
+    "growable list"
+  ],
+  "go/cheatsheet/マップ": [
+    "キーがあるか調べる",
+    "辞書や連想配列",
+    "comma ok idiom",
+    "check if key exists",
+    "値が 0 なのか未登録なのか区別したい",
+    "ハッシュマップ",
+    "dictionary lookup",
+    "contains key"
+  ],
+  "go/cheatsheet/ループ": [
+    "while 文は無い",
+    "繰り返しの書き方",
+    "loop over a range of integers",
+    "while loop",
+    "iteration syntax",
+    "n 回まわす短い書き方",
+    "range-over-int",
+    "for 以外の繰り返し構文はあるか"
+  ],
+  "go/cheatsheet/並行処理": [
+    "非同期に関数を実行したい",
+    "async await の代わり",
+    "concurrency",
+    "マルチスレッド",
+    "run a function in the background",
+    "コルーチン",
+    "parallel processing",
+    "同時に複数の処理を走らせる"
+  ],
+  "go/cheatsheet/変数": [
+    "short variable declaration",
+    "non-declaration statement outside function body",
+    "コロンイコールの意味",
+    "型を書かずに変数を作る",
+    "型推論",
+    "関数の外で := がエラーになる",
+    "let や var に当たる書き方",
+    "walrus operator"
+  ],
+  "go/note/1": [
+    "ループを書かずに並べ替えや検索",
+    "slices.Contains",
+    "maps.Keys",
+    "sort.Slice の代わり",
+    "自前のヘルパー関数をやめたい",
+    "standard library collection helpers",
+    "one-liner for common slice operations",
+    "ジェネリクス対応の標準ユーティリティ"
+  ],
+  "go/note/2": [
+    "コードフォーマッター",
+    "code formatter",
+    "go fmt",
+    "インデントはタブかスペースか",
+    "コーディング規約 スタイルガイド",
+    "自動整形ツール",
+    "prettier や rustfmt に当たるもの",
+    "書式をチームで統一する"
+  ],
+  "go/pitfall/1": [
+    "declared and not used",
+    "imported and not used",
+    "使っていない変数でビルドが通らない",
+    "unused variable",
+    "unused import",
+    "警告ではなくエラーで止まる",
+    "デバッグ用に残した変数で怒られる",
+    "declared but not used"
+  ],
+  "go/pitfall/2": [
+    "public private の指定方法",
+    "exported identifier",
+    "小文字の関数が別パッケージから呼べない",
+    "アクセス修飾子",
+    "可視性",
+    "cannot refer to unexported name",
+    "export キーワードは無い",
+    "capitalized names"
+  ],
+  "go/snippet/safe-root-fs": [
+    "ディレクトリトラバーサル対策",
+    "../ で上の階層を読まれたくない",
+    "os.OpenRoot",
+    "zip slip 対策",
+    "symlink escape",
+    "restrict file access to one directory",
+    "ユーザー入力のファイル名を安全に開く",
+    "chroot のように範囲を閉じ込める"
+  ]
+}

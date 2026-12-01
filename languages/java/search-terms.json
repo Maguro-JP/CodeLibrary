@@ -1,0 +1,210 @@
+{
+  "java/basics/1": [
+    "レコード型にメソッドを定義する",
+    "税込み価格を計算する型の例",
+    "商品名と価格をまとめて持つ型",
+    "immutable value class example",
+    "イミュータブルなクラスを短く定義する",
+    "data holder with a method"
+  ],
+  "java/basics/10": [
+    "無名関数を変数に代入して呼び出す",
+    "アロー -> で関数を書く例",
+    "assign anonymous function to variable",
+    "匿名クラスを書かずにインターフェースを実装する",
+    "挨拶文を作る関数の例",
+    "implement an interface with arrow syntax"
+  ],
+  "java/basics/11": [
+    "JSON をソースコードに埋め込む",
+    "改行を含む文字列をそのまま書く",
+    "ダブルクォートをエスケープせずに書く",
+    "multiline string literal",
+    "heredoc",
+    "三連ダブルクォートの文字列"
+  ],
+  "java/basics/12": [
+    "try catch の書き方",
+    "文字列を数値に変換できないとき",
+    "数字でない文字列を int にすると落ちる",
+    "エラー処理",
+    "parse string to int failure",
+    "catch NumberFormatException",
+    "例外を捕まえて処理を続ける"
+  ],
+  "java/basics/2": [
+    "代数的データ型",
+    "直和型を表現したい",
+    "algebraic data type",
+    "tagged union / discriminated union",
+    "円と長方形のどちらかを表す型",
+    "種類ごとに持つ値が違うデータ",
+    "Rust の enum のような型"
+  ],
+  "java/basics/3": [
+    "インスタンスの型で分岐する",
+    "instanceof とキャストの連続をなくす",
+    "record pattern",
+    "レコードの中身を case で取り出す",
+    "default なしで全種類を網羅する",
+    "図形の面積を求める",
+    "type switch",
+    "deconstruction pattern"
+  ],
+  "java/basics/4": [
+    "ジェネリクス",
+    "総称型",
+    "型パラメーターに制約を付ける",
+    "bounded type parameter",
+    "リストの最大値を求める",
+    "どの型でも使えるメソッドを書く",
+    "generic method",
+    "最大値が無い場合を Optional で返す"
+  ],
+  "java/basics/5": [
+    "メソッドが1つだけのインターフェース",
+    "single abstract method",
+    "SAM 型",
+    "コールバックの型を自分で宣言する",
+    "関数インターフェース",
+    "関数を引数に取るための型を定義する"
+  ],
+  "java/basics/6": [
+    "型を書かずに変数を宣言する例",
+    "文字列と数値を + でつなぐ",
+    "string concatenation",
+    "int と String を連結する",
+    "declare local variable without type",
+    "変数の宣言と初期化"
+  ],
+  "java/basics/7": [
+    "リストを昇順に並べ替える",
+    "sort a list",
+    "キーが無いときの既定値を返す",
+    "マップの値に加算して更新する",
+    "メソッド参照 ::",
+    "method reference",
+    "在庫数をキーごとに管理する"
+  ],
+  "java/basics/8": [
+    "二乗の合計を求める",
+    "偶数と奇数に分ける",
+    "リストをキーごとにグループ分けする",
+    "group by",
+    "for 文を使わずに合計する",
+    "sum of squares",
+    "Collectors で Map にまとめる",
+    "map reduce"
+  ],
+  "java/basics/9": [
+    "レコードを new してメソッドを呼ぶ",
+    "orElseThrow で値を取り出す",
+    "ジェネリックメソッドを呼び出す側の書き方",
+    "instantiate and call example",
+    "面積の関数を呼び出して確かめる",
+    "宣言した型を呼び出す側のコード"
+  ],
+  "java/cheatsheet/record": [
+    "値オブジェクトを作りたい",
+    "DTO を一行で定義する",
+    "アクセサーを手書きしたくない",
+    "immutable data carrier",
+    "Kotlin の data class に当たるもの",
+    "レコードクラス",
+    "ボイラープレートを減らす",
+    "equals や hashCode を自分で書かない"
+  ],
+  "java/cheatsheet/sealed": [
+    "実装できるクラスを限定したい",
+    "restrict which classes can implement",
+    "継承先を決めておく",
+    "シールドクラス",
+    "シールインターフェース",
+    "勝手にサブクラスを作らせない",
+    "closed class hierarchy"
+  ],
+  "java/cheatsheet/stream": [
+    "ストリーム API",
+    "ループを書かずにリストを加工する",
+    "各要素を変換した新しいリストを作る",
+    "C# の LINQ に当たるもの",
+    "functional pipeline over a collection",
+    "メソッドチェーンでコレクション操作",
+    "map over a list"
+  ],
+  "java/cheatsheet/switch-式": [
+    "switch で値を返したい",
+    "break を書かない switch",
+    "switch expression",
+    "match 式に当たる書き方",
+    "if-else の連続を置き換える",
+    "arrow case label",
+    "型ごとに処理を振り分ける",
+    "pattern matching for switch"
+  ],
+  "java/cheatsheet/コレクション": [
+    "UnsupportedOperationException",
+    "リストに add したら例外が出る",
+    "immutable list",
+    "連想配列・辞書に当たる型",
+    "リストを一行で作る",
+    "キーと値の組を保存する",
+    "リストやマップの作り方"
+  ],
+  "java/cheatsheet/テキストブロック": [
+    "ヒアドキュメント",
+    "triple-quoted string",
+    "text block",
+    "\\n を並べずに長い文字列を書きたい",
+    "SQL や HTML を読みやすく埋め込む",
+    "改行入りのリテラル"
+  ],
+  "java/cheatsheet/ラムダ": [
+    "無名関数の書き方",
+    "匿名関数",
+    "lambda expression syntax",
+    "arrow function",
+    "関数を引数として渡したい",
+    "コールバックを短く書く",
+    "矢印記号の意味"
+  ],
+  "java/cheatsheet/型推論": [
+    "型を省略して宣言したい",
+    "フィールドや引数で var が使えない",
+    "'var' is not allowed here",
+    "local variable type inference",
+    "右辺から型を決めてもらう",
+    "C++ の auto に当たるキーワード",
+    "長い型名を書きたくない"
+  ],
+  "java/note/1": [
+    "どのバージョンを選べばいいか",
+    "新規開発で採用する JDK",
+    "virtual threads",
+    "Project Loom",
+    "軽量スレッド",
+    "long-term support release",
+    "同時に大量のリクエストをさばく",
+    "長くサポートされる版はどれか"
+  ],
+  "java/pitfall/1": [
+    "文字列が同じか調べたい",
+    "同じ文字なのに false になる",
+    "compare strings by value",
+    "string equality",
+    "参照の比較と中身の比較の違い",
+    "if の条件で文字列が一致しない",
+    "イコール2つで String を比べた",
+    "reference vs value comparison"
+  ],
+  "java/pitfall/2": [
+    "値が無いかもしれない結果の返し方",
+    "null を返す代わりに何を返すか",
+    "パラメーターを Optional にしてよいか",
+    "メンバー変数を Optional 型にする",
+    "Optional parameter anti-pattern",
+    "Maybe 型 / Option 型",
+    "return empty instead of null",
+    "見つからなかった場合の戻り値"
+  ]
+}

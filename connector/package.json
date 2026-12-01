@@ -1,0 +1,28 @@
+{
+  "name": "codelibrary-mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CodeLibrary の検証済みコードと早見表を引く MCP サーバー",
+  "type": "module",
+  "bin": { "codelibrary-mcp-server": "dist/stdio.js" },
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "index": "node src/build-index.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "eval": "node src/eval/run-eval.ts",
+    "build": "npm run index && tsc -p tsconfig.build.json",
+    "smoke": "node scripts/smoke.ts",
+    "bench": "node scripts/bench.ts",
+    "check": "npm run index && npm run typecheck && npm test && npm run eval && npm run build && npm run smoke"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "^2.4.0",
+    "@types/node": "^22.20.7",
+    "typescript": "^6.0.3"
+  }
+}

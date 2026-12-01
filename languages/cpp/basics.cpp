@@ -12,14 +12,14 @@
 #include <variant>
 #include <vector>
 
-// struct + member function
+// 1. struct + member function
 struct Item {
     std::string title;
     int price;
     [[nodiscard]] int withTax() const { return price * 110 / 100; }
 };
 
-// Class with RAII (コンストラクタで取得、デストラクタで解放 → 解放忘れを防ぐ)
+// 2. Class with RAII (コンストラクタで取得、デストラクタで解放 → 解放忘れを防ぐ)
 class Counter {
 public:
     explicit Counter(int start = 0) : value_(start) {}
@@ -29,7 +29,7 @@ private:
     int value_;
 };
 
-// Template (ジェネリクス) + concept (C++20: 型の条件)
+// 3. Template (ジェネリクス) + concept (C++20: 型の条件)
 template <typename T>
     requires std::totally_ordered<T>
 std::optional<T> largest(const std::vector<T>& xs) {
@@ -37,7 +37,7 @@ std::optional<T> largest(const std::vector<T>& xs) {
     return *std::ranges::max_element(xs);
 }
 
-// variant + visit (型安全な union)
+// 4. variant + visit (型安全な union)
 struct Circle { double r; };
 struct Rect { double w, h; };
 using Shape = std::variant<Circle, Rect>;
@@ -50,18 +50,18 @@ double area(const Shape& s) {
 }
 
 int main() {
-    // auto: 型推論
+    // 5. auto: 型推論
     auto name = std::string{"Ada"};
     const int age = 36;
     assert(name + ":" + std::to_string(age) == "Ada:36");
 
-    // vector と範囲 for
+    // 6. vector と範囲 for
     std::vector<int> nums{3, 1, 2};
     int sum = 0;
     for (int n : nums) sum += n;
     assert(sum == 6 && std::accumulate(nums.begin(), nums.end(), 0) == 6);
 
-    // ranges (C++20): パイプでつなぐ
+    // 7. ranges (C++20): パイプでつなぐ
     auto squares = nums | std::views::transform([](int n) { return n * n; });
     assert(std::ranges::fold_left(squares, 0, std::plus{}) == 14); // fold_left は C++23
 
@@ -69,25 +69,26 @@ int main() {
     std::ranges::sort(sorted);
     assert((sorted == std::vector<int>{1, 2, 3}));
 
-    // map
+    // 8. map
     std::map<std::string, int> stock{{"pen", 5}};
     stock["ink"] += 2;                  // 無いキーは 0 で作られる
     assert(stock.contains("ink"));      // contains は C++20
 
-    // 参照 (&) で渡すとコピーしない
+    // 9. 参照 (&) で渡すとコピーしない
     auto& first = nums[0];
     first = 10;
     assert(nums[0] == 10);
 
-    // スマートポインタ: new/delete を直接書かない
+    // 10. スマートポインタ: new/delete を直接書かない
     auto item = std::make_unique<Item>(Item{"pen", 100});
     assert(item->withTax() == 110);
 
+    // 11. 定義したクラス・テンプレート・variant を使う
     assert(Counter{}.inc().inc().value() == 2);
     assert(largest(nums).value() == 10 && !largest(std::vector<int>{}).has_value());
     assert(area(Rect{2, 3}) == 6.0);
 
-    // 例外
+    // 12. 例外
     try {
         (void)std::stoi("x");
         assert(false);

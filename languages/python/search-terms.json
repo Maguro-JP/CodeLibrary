@@ -1,0 +1,208 @@
+{
+  "python/basics/1": [
+    "文字列・整数・小数・真偽値を変数に入れる",
+    "str int float bool の書き分け",
+    "null に当たる値 None",
+    "真偽値は True / False",
+    "declare variables with str int float",
+    "primitive data types"
+  ],
+  "python/basics/10": [
+    "リストの先頭を返す関数に型を付ける",
+    "空のリストなら None を返す",
+    "Optional な戻り値の書き方",
+    "三項演算子に当たる書き方",
+    "T | None",
+    "first element or None",
+    "generic function returning optional"
+  ],
+  "python/basics/2": [
+    "波括弧で変数を文字列に差し込む",
+    "数値を str() なしで文字列に入れる",
+    "+ で連結せずに文を組み立てる",
+    "名前と年齢を1つの文にまとめる",
+    "embed variables in a string",
+    "variable substitution in text"
+  ],
+  "python/basics/3": [
+    "配列・辞書・集合・タプルの作り方",
+    "連想配列 / hash map",
+    "リストとタプルの違い",
+    "重複を持たない入れ物",
+    "キーと値の組を持つデータ",
+    "角括弧・丸括弧・波括弧の使い分け",
+    "array and dictionary literals",
+    "mutable vs immutable sequence"
+  ],
+  "python/basics/4": [
+    "制御構文",
+    "for ループで合計を出す",
+    "偶数を飛ばして奇数だけ足す",
+    "continue で次の周へ進む",
+    "条件分岐と繰り返し",
+    "余りで偶数か奇数かを判定",
+    "loop over a list and skip items",
+    "for-each iteration"
+  ],
+  "python/basics/5": [
+    "並べ替えた順に2乗のリストを作る",
+    "sorted() と組み合わせて新しいリストを作る",
+    "各要素を変換したリストを作る",
+    "map の代わりの書き方",
+    "build a list of squares",
+    "transform each element of a list"
+  ],
+  "python/basics/6": [
+    "関数の定義 def",
+    "引数に初期値を付ける",
+    "省略できる引数",
+    "名前を指定して引数を渡す",
+    "キーワード引数",
+    "戻り値の型を -> で書く",
+    "named arguments",
+    "optional parameters"
+  ],
+  "python/basics/7": [
+    "型ごとに処理を分ける",
+    "リストや辞書の中身を取り出しながら分岐",
+    "case に条件を付ける（ガード）",
+    "どれにも合わない場合の case _",
+    "default 節に当たる書き方",
+    "負の数・整数・ペアを見分ける例",
+    "match guard and wildcard pattern",
+    "destructure list or dict in case"
+  ],
+  "python/basics/8": [
+    "クラスの定義とメソッドの書き方",
+    "フィールドに型を付けたクラス",
+    "インスタンスを作ってメソッドを呼ぶ",
+    "税込み価格を計算するメソッド",
+    "self を受け取るメソッド",
+    "class with typed fields and a method",
+    "define a class with a decorator"
+  ],
+  "python/basics/9": [
+    "エラー処理",
+    "数値に変換できない文字列を扱う",
+    "int() の変換失敗を受け止める",
+    "as e で例外オブジェクトを受け取る",
+    "finally で後始末",
+    "例外の型名を取り出す",
+    "ValueError: invalid literal for int()",
+    "get exception class name"
+  ],
+  "python/cheatsheet/ジェネリクス": [
+    "TypeVar を使わない書き方",
+    "type parameter syntax",
+    "PEP 695",
+    "総称型 / generics",
+    "関数名の直後の角括弧は何か",
+    "どんな型でも受け取れる関数に型を付ける",
+    "型引数 / 型パラメーター",
+    "テンプレート関数に当たるもの"
+  ],
+  "python/cheatsheet/データクラス": [
+    "コンストラクターを書かずにクラスを作る",
+    "値を持つだけのクラスを短く書く",
+    "self.x = x を何度も書きたくない",
+    "data class / record / struct",
+    "構造体のようなもの",
+    "auto-generated constructor",
+    "dataclasses モジュール"
+  ],
+  "python/cheatsheet/パターンマッチ": [
+    "switch 文に当たるもの",
+    "structural pattern matching",
+    "構造的パターンマッチング",
+    "if elif の連続を整理したい",
+    "switch case equivalent",
+    "データの構造を見て処理を振り分ける",
+    "match-case はどのバージョンから使えるか"
+  ],
+  "python/cheatsheet/例外": [
+    "エラーを捕まえる",
+    "exception handling",
+    "bare except",
+    "try-catch",
+    "エラーの種類を指定して受ける",
+    "全部のエラーを黙って無視してしまう",
+    "raise されたエラーを受け止める",
+    "catch all exceptions is bad"
+  ],
+  "python/cheatsheet/内包表記": [
+    "list comprehension",
+    "リストを1行で作る",
+    "for 文を角括弧の中に書く",
+    "空リストに追加していく書き方を短くしたい",
+    "リスト内包",
+    "one-liner loop to build list",
+    "listcomp"
+  ],
+  "python/cheatsheet/変数": [
+    "type hints",
+    "type annotation",
+    "アノテーション",
+    "型を書いても実行時にチェックされない",
+    "型を間違えてもエラーにならない理由",
+    "コロンの後ろに型を書く",
+    "are type hints enforced at runtime"
+  ],
+  "python/cheatsheet/文字列整形": [
+    "文字列に値を埋め込むおすすめの方法",
+    "string interpolation",
+    "formatted string literal",
+    "% や .format() より新しい書き方",
+    "テンプレートリテラルに当たるもの",
+    "フォーマット文字列",
+    "printf style formatting alternative"
+  ],
+  "python/note/1": [
+    "pip や poetry の代わり",
+    "ライブラリを入れる道具は何が良いか",
+    "パッケージマネージャー",
+    "依存関係の管理ツール",
+    "venv を別に作らなくてよいツール",
+    "package manager",
+    "virtual environment tool",
+    "what replaces pip"
+  ],
+  "python/note/2": [
+    "コードを自動で整える道具",
+    "flake8 や black の代わり",
+    "リンター / フォーマッター",
+    "コードの書き方を自動で検査する",
+    "静的解析ツールは何を使うか",
+    "code formatting tool",
+    "code style checker"
+  ],
+  "python/pitfall/1": [
+    "前に呼んだときの値が残っている",
+    "関数を呼ぶたびにリストが増えていく",
+    "mutable default argument",
+    "default argument shared between calls",
+    "デフォルト引数に空リスト",
+    "def f(x=[]) の罠",
+    "if x is None: x = [] と書く理由",
+    "ミュータブルな初期値"
+  ],
+  "python/pitfall/2": [
+    "IndentationError",
+    "TabError inconsistent use of tabs",
+    "unexpected indent",
+    "字下げがずれてエラーになる",
+    "波括弧でブロックを囲まない",
+    "スペースの数で動きが変わる",
+    "tabs vs spaces",
+    "オフサイドルール"
+  ],
+  "python/snippet/retry": [
+    "exponential backoff",
+    "失敗したらもう一度実行する",
+    "API 呼び出しがたまに失敗する",
+    "接続エラーのときにやり直す",
+    "間隔を倍々に空けて試す",
+    "引数を取るデコレーターの作り方",
+    "try again on exception",
+    "functools.wraps wrapper function"
+  ]
+}
