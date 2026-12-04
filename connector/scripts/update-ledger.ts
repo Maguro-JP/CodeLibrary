@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LEDGER_PATH, readLedger, serializeLedger, sha256Hex } from "../src/ledger.ts";
+import { applyVerifyResults, LEDGER_PATH, parseVerifyResults, readLedger, serializeLedger, sha256Hex } from "../src/ledger.ts";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -65,44 +65,17 @@ function main(): void {
 
   const ledger = readLedger(repoRoot);
   const before = serializeLedger(ledger);
-  let added = 0;
-  let removed = 0;
-
-  for (const line of readFileSync(resultsPath, "utf8").split("\n")) {
-    if (line.trim() === "") continue;
-    const [status, file, command] = line.split("\t");
-    if (!status || !file || !command) continue;
-    const absolute = join(repoRoot, file);
-    if (!existsSync(absolute)) continue;
-    const sha256 = sha256Hex(readFileSync(absolute));
-    const recorded = ledger.files[file];
-
-    if (status === "PASS") {
-      if (recorded?.sha256 === sha256) continue; // 内容が同じなら、最初に確かめた記録を残す
-      ledger.files[file] = { sha256, verifiedAt: todayInJst(), toolchain: toolchainOf(command) };
-      added += 1;
-    } else if (status === "FAIL" && recorded) {
-      if (recorded.sha256 === sha256) {
-        console.error(`注意  ${file} は台帳の記録と同じ内容ですが、この環境では失敗しました（処理系の版の違いの可能性）。`);
-      } else {
-        delete ledger.files[file];
-        removed += 1;
-      }
-    }
-  }
-
-  // 消されたファイルの記録は残さない
-  for (const file of Object.keys(ledger.files)) {
-    if (!existsSync(join(repoRoot, file))) {
-      delete ledger.files[file];
-      removed += 1;
-    }
-  }
+  const update = applyVerifyResults(ledger, parseVerifyResults(readFileSync(resultsPath, "utf8")), {
+    hashOf: (file) => (existsSync(join(repoRoot, file)) ? sha256Hex(readFileSync(join(repoRoot, file))) : null),
+    today: todayInJst,
+    toolchainOf,
+  });
+  for (const warning of update.warnings) console.error(`注意  ${warning}`);
 
   const after = serializeLedger(ledger);
   if (after !== before) writeFileSync(join(repoRoot, LEDGER_PATH), after);
   const total = Object.keys(ledger.files).length;
-  console.log(`台帳  ${LEDGER_PATH}: 記録 ${total} 件（新規・更新 ${added}、削除 ${removed}）`);
+  console.log(`台帳  ${LEDGER_PATH}: 記録 ${total} 件（新規・更新 ${update.added}、削除 ${update.removed}）`);
 }
 
 main();

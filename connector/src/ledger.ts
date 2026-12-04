@@ -64,3 +64,71 @@ function isVerification(value: unknown): value is Verification {
     typeof record["toolchain"] === "string"
   );
 }
+
+/** scripts/verify.sh が出す結果の1行（どのファイルを、どのコマンドで実行して、どうなったか）。 */
+export interface VerifyResult {
+  status: "PASS" | "FAIL" | "SKIP";
+  file: string;
+  command: string;
+}
+
+export interface LedgerUpdate {
+  added: number;
+  removed: number;
+  warnings: string[];
+}
+
+/** 台帳の更新に要る、外への問い合わせ。テストでは作り物に差し替える。 */
+export interface LedgerEnvironment {
+  /** ファイルの今の内容のハッシュ。ファイルが無ければ null。 */
+  hashOf(file: string): string | null;
+  /** 今日の日付（JST、YYYY-MM-DD）。 */
+  today(): string;
+  /** 実行に使ったコマンドから、処理系の版を引く。 */
+  toolchainOf(command: string): string;
+}
+
+/** verify.sh の結果（タブ区切り: 状態、ファイル、コマンド）を読む。形の合わない行は捨てる。 */
+export function parseVerifyResults(tsv: string): VerifyResult[] {
+  const results: VerifyResult[] = [];
+  for (const line of tsv.split("\n")) {
+    const [status, file, command] = line.split("\t");
+    if ((status === "PASS" || status === "FAIL" || status === "SKIP") && file && command) results.push({ status, file, command });
+  }
+  return results;
+}
+
+/**
+ * verify.sh の結果を台帳に反映する（台帳を書き換える）。
+ * - 通ったファイル: 内容が記録と同じなら、最初に確かめた記録を残す。違えば、今日の記録に置き換える
+ * - 落ちたファイル: 内容が記録と違えば、記録を消す。同じなら記録は残し、注意を出す（処理系の版の違いの可能性があるため）
+ * - 実行できなかったファイル（処理系が無い）: 何もしない
+ * - 無くなったファイル: 記録を消す
+ */
+export function applyVerifyResults(ledger: Ledger, results: VerifyResult[], environment: LedgerEnvironment): LedgerUpdate {
+  const update: LedgerUpdate = { added: 0, removed: 0, warnings: [] };
+  for (const { status, file, command } of results) {
+    const sha256 = environment.hashOf(file);
+    if (sha256 === null) continue;
+    const recorded = ledger.files[file];
+    if (status === "PASS") {
+      if (recorded?.sha256 === sha256) continue;
+      ledger.files[file] = { sha256, verifiedAt: environment.today(), toolchain: environment.toolchainOf(command) };
+      update.added += 1;
+    } else if (status === "FAIL" && recorded) {
+      if (recorded.sha256 === sha256) {
+        update.warnings.push(`${file} は台帳の記録と同じ内容ですが、この環境では失敗しました（処理系の版の違いか、台帳を手で書き足した可能性）。`);
+      } else {
+        delete ledger.files[file];
+        update.removed += 1;
+      }
+    }
+  }
+  for (const file of Object.keys(ledger.files)) {
+    if (environment.hashOf(file) === null) {
+      delete ledger.files[file];
+      update.removed += 1;
+    }
+  }
+  return update;
+}

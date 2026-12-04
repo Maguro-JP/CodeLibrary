@@ -31,3 +31,4 @@
 | 2026-12-01 | 確認用の評価セット（holdout2.json）は、問いごとの結果を表示しない | 外れた問いの中身が見えると、調整に使ってしまうため | connector/src/eval/run-eval.ts の CONFIRMATION_ONLY |
 | 2026-12-01 | スニペットの拡張子は言語ごとに決め、合わないものは載せない。TypeScript のスニペットも型検査を通してから実行する | 拡張子で実行方法が決まるため、言語と食い違うと、別の言語で確かめたコードが載る | connector/src/extract/build-corpus.ts の SNIPPET_EXTENSIONS、scripts/verify.sh |
 | 2026-12-01 | long-dev のルーティンを作り、進め方を「毎日 09:00 日本時間に1周だけ、1時間まで」にした | ユーザーの指示「long-dev 設定しておいて」「ゆっくり気長にね」。1日1周・1時間という値は AI の判断（指示に数字は無かった）。選ばなかった案: 既定の L=auto、E=23h（ほぼ1日中回る） | ルーティン「long-dev（CodeLibrary）毎日 09:00 日本時間・1日1周 E=1h」のプロンプト |
+| 2026-12-05 | `npm run check` の先頭で `bash scripts/verify.sh` を実行する。台帳の更新の規則は `applyVerifyResults` に出し、試験を付けた | 台帳を手で書き足しても、check が実際に実行して落ちれば止まるようにするため。記録と同じ内容のまま落ちたファイルは、記録を消さずに注意を出す（処理系の版の違いで消えるのを避ける。選ばなかった案: 落ちたら必ず消す） | connector/package.json の check、connector/src/ledger.ts |

@@ -4,9 +4,14 @@
   "private": true,
   "description": "CodeLibrary の検証済みコードと早見表を引く MCP サーバー",
   "type": "module",
-  "bin": { "codelibrary-mcp-server": "dist/stdio.js" },
-  "engines": { "node": ">=22.18" },
+  "bin": {
+    "codelibrary-mcp-server": "dist/stdio.js"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
+    "verify": "bash ../scripts/verify.sh",
     "index": "node src/build-index.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/**/*.test.ts\"",
@@ -14,7 +19,7 @@
     "build": "npm run index && tsc -p tsconfig.build.json",
     "smoke": "node scripts/smoke.ts",
     "bench": "node scripts/bench.ts",
-    "check": "npm run index && npm run typecheck && npm test && npm run eval && npm run build && npm run smoke"
+    "check": "npm run verify && npm run index && npm run typecheck && npm test && npm run eval && npm run build && npm run smoke"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "^2.4.0",
