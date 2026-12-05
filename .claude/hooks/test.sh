@@ -5,7 +5,7 @@
 set -uo pipefail
 input="$(cat)"
 # 自分が止めた直後の再実行では走らない（無限ループ防止）
-case "$input" in *'"stop_hook_active":true'*) exit 0;; esac
+if python3 -c 'import json, sys; sys.exit(0 if json.load(sys.stdin.buffer).get("stop_hook_active") else 1)' <<<"$input" 2>/dev/null; then exit 0; fi  # no-fake: ignore（読めない入力では、Traceback を出さずに、いつも通り走る）
 cd "$(git rev-parse --show-toplevel)"
 # このリポジトリの検証は scripts/verify.sh（CLAUDE.md「検証」）。コンパイルと npx の取得があって時間がかかるので、
 # サンプルか検証の道具（languages/、snippets/、scripts/）を変えたときだけ流す。変えていないのに毎回待たせない
