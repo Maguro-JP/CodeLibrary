@@ -23,6 +23,11 @@ def main(path: str) -> None:
                 if got != expect:
                     raise SystemExit(f"FAIL: expected {expect!r} got {got!r}\n{sql}")
                 expect = None
+    # 最後の文にセミコロンが無いと、その文は実行されないまま終わる。黙って通さず、失敗にする
+    if buf:
+        raise SystemExit("FAIL: 最後の文がセミコロン (;) で終わっていないため、実行していません\n" + "".join(buf))
+    if expect is not None:
+        raise SystemExit(f"FAIL: `-- expect: {expect}` のあとにクエリがありません")
     print("OK")
 
 main(sys.argv[1])

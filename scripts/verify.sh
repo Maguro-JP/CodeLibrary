@@ -48,7 +48,8 @@ for f in snippets/*/*.*; do
   case "$f" in
     *.py) run "$f" "$PY" "$PY" "$f" ;;
     *.js|*.mjs) run "$f" node node "$f" ;;
-    *.sh) run "$f" bash bash "$f" ;;
+    # スニペットが set -e を書き忘れても、途中の失敗を拾えるようにオプションを付けて実行する
+    *.sh) run "$f" bash bash -euo pipefail "$f" ;;
     *.go) run "$f" go go run "$f" ;;
     *.ts) run "$f" npx bash -c "npx --yes -p typescript@6 tsc --strict --target es2022 --module nodenext --outDir '$tmp/snip-ts' '$f' && node '$tmp/snip-ts/$(basename "${f%.ts}").js'" ;;
     *.rs) run "$f" rustc bash -c "rustc --edition 2024 -o '$tmp/snip' '$f' && '$tmp/snip'" ;;
