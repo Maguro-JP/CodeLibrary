@@ -65,6 +65,11 @@
       "sha256": "f51bb83a3290cee1d4e93885428cc874067edc3e4ead3c2c23bb4d78f1ae3a84",
       "verifiedAt": "2026-12-01",
       "toolchain": "Python 3.13.18"
+    },
+    "snippets/rust/custom-error.rs": {
+      "sha256": "dbb0a0708af9d54b8905db2fe1326d3c03a3e3abfb3a71874472b7abc97ba202",
+      "verifiedAt": "2026-12-06",
+      "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)"
     }
   }
 }

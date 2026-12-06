@@ -211,5 +211,15 @@
     "クラッシュさせずに失敗を扱う",
     "avoid panics in production",
     "パニック"
+  ],
+  "rust/snippet/custom-error": [
+    "自分でエラー型を定義する",
+    "thiserror を使わずにエラーを作る",
+    "impl From でエラーを変換する",
+    "map_err でエラーに情報を足す",
+    "source() で原因のエラーをたどる",
+    "custom error type with question mark operator",
+    "main で ? を使う Box<dyn Error>",
+    "複数の種類のエラーを1つの enum にまとめる"
   ]
 }
