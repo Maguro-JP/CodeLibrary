@@ -46,6 +46,49 @@ export function serializeLedger(ledger: Ledger): string {
   return `${JSON.stringify({ schemaVersion: 1, files }, null, 2)}\n`;
 }
 
+/** 確かめてからこの日数が経ったファイルは、再検証を促す（鮮度切れ）。 */
+export const STALE_DAYS = 30;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface StaleEntry {
+  path: string;
+  verifiedAt: string;
+  ageDays: number;
+  recordedToolchain: string;
+  /** 今の処理系の版が記録と違うときだけ、その版。違わなければ null。 */
+  currentToolchain: string | null;
+}
+
+/**
+ * 再検証が要るファイルを、確かめた日の古い順に返す。
+ * 対象は、確かめてから STALE_DAYS 日以上経ったものと、今の処理系の版が記録と違うもの。
+ * currentToolchains には、今回の実行で版が取れたファイルだけを入れる（取れなければ版は比べない）。
+ * today は "YYYY-MM-DD"（JST）。
+ */
+export function findStaleEntries(
+  ledger: Ledger,
+  today: string,
+  currentToolchains: ReadonlyMap<string, string>,
+): StaleEntry[] {
+  const todayMs = Date.parse(today);
+  const stale: StaleEntry[] = [];
+  for (const [path, entry] of Object.entries(ledger.files)) {
+    const ageDays = Math.floor((todayMs - Date.parse(entry.verifiedAt)) / DAY_MS);
+    const current = currentToolchains.get(path);
+    const versionChanged = current !== undefined && current !== entry.toolchain;
+    if (!versionChanged && !(ageDays >= STALE_DAYS)) continue;
+    stale.push({
+      path,
+      verifiedAt: entry.verifiedAt,
+      ageDays,
+      recordedToolchain: entry.toolchain,
+      currentToolchain: versionChanged ? current : null,
+    });
+  }
+  return stale.sort((a, b) => a.verifiedAt.localeCompare(b.verifiedAt) || a.path.localeCompare(b.path));
+}
+
 function isLedger(value: unknown): value is Ledger {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;

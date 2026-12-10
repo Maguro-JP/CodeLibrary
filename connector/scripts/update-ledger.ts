@@ -8,7 +8,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LEDGER_PATH, readLedger, serializeLedger, sha256Hex } from "../src/ledger.ts";
+import { findStaleEntries, LEDGER_PATH, readLedger, serializeLedger, sha256Hex } from "../src/ledger.ts";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -67,6 +67,8 @@ function main(): void {
   const before = serializeLedger(ledger);
   let added = 0;
   let removed = 0;
+  // 今回の実行で版が取れたファイルの、今の処理系の版（鮮度の判定に使う）
+  const currentToolchains = new Map<string, string>();
 
   for (const line of readFileSync(resultsPath, "utf8").split("\n")) {
     if (line.trim() === "") continue;
@@ -78,8 +80,11 @@ function main(): void {
     const recorded = ledger.files[file];
 
     if (status === "PASS") {
+      const toolchain = toolchainOf(command);
+      // 版が取れなかったときは、コマンド名だけが返るので比べない
+      if (toolchain !== basename(command)) currentToolchains.set(file, toolchain);
       if (recorded?.sha256 === sha256) continue; // 内容が同じなら、最初に確かめた記録を残す
-      ledger.files[file] = { sha256, verifiedAt: todayInJst(), toolchain: toolchainOf(command) };
+      ledger.files[file] = { sha256, verifiedAt: todayInJst(), toolchain };
       added += 1;
     } else if (status === "FAIL" && recorded) {
       if (recorded.sha256 === sha256) {
@@ -103,6 +108,19 @@ function main(): void {
   if (after !== before) writeFileSync(join(repoRoot, LEDGER_PATH), after);
   const total = Object.keys(ledger.files).length;
   console.log(`台帳  ${LEDGER_PATH}: 記録 ${total} 件（新規・更新 ${added}、削除 ${removed}）`);
+
+  // 鮮度切れ: 処理系の版が上がった、または確かめてから日数が経ったファイルを、古い順に出す
+  const stale = findStaleEntries(ledger, todayInJst(), currentToolchains);
+  if (stale.length > 0) {
+    console.log("鮮度切れ  次のファイルは再検証してください（確かめた日の古い順）:");
+    for (const entry of stale) {
+      const version =
+        entry.currentToolchain === null
+          ? ""
+          : `、処理系の版が変わりました（${entry.recordedToolchain} → ${entry.currentToolchain}）`;
+      console.log(`  ${entry.path}: ${entry.verifiedAt} に確認（${entry.ageDays} 日前）${version}`);
+    }
+  }
 }
 
 main();

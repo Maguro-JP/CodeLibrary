@@ -2,9 +2,9 @@
   "schemaVersion": 1,
   "files": {
     "languages/bash/basics.sh": {
-      "sha256": "7c89550f6d635b901a575be16e5a363046da8e272d55b4ed0cc7293635339026",
-      "verifiedAt": "2026-12-01",
-      "toolchain": "GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)"
+      "sha256": "22a8d3571fb028eb1d45434630779923a2a7174a44811689d731bc8f5dfc4578",
+      "verifiedAt": "2026-12-11",
+      "toolchain": "GNU bash, version 5.3.15(2)-release (x86_64-pc-cygwin)"
     },
     "languages/cpp/basics.cpp": {
       "sha256": "2d15f23d2f29dc57f5fe20b8fc3f9f896ce99bf88e6a3b8286ea2b78b26552c3",
@@ -27,9 +27,9 @@
       "toolchain": "openjdk version \"21.0.13.1\" 2026-11-17"
     },
     "languages/javascript/basics.js": {
-      "sha256": "b5e8cb056131448bd8e07eb58e0b42170eb872d91e2d9fab0542b923d3b2549f",
-      "verifiedAt": "2026-12-01",
-      "toolchain": "v22.23.5"
+      "sha256": "d8dd391e2ce847434592b0dc57b8eabd7ce895c3b21aa83b49e449b7673e9d7f",
+      "verifiedAt": "2026-12-11",
+      "toolchain": "v24.20.0"
     },
     "languages/kotlin/basics.kt": {
       "sha256": "51d52e51efc507f6aadf584e78d552359fb3f099693fd78f6836a0fd0a6b713e",
@@ -37,9 +37,9 @@
       "toolchain": "kotlinc-jvm 2.2.21 (JRE 21.0.13.1+2-1-24.04.1-Ubuntu)"
     },
     "languages/python/basics.py": {
-      "sha256": "6768dd362fa48ee517d24bf6084a0b16afb1845ff430a1e30cbd6966662c2553",
-      "verifiedAt": "2026-12-01",
-      "toolchain": "Python 3.13.18"
+      "sha256": "40c2bbeb6e98b948d62fc5e6539c266772cab18613bc67253e70cf2b4f88e338",
+      "verifiedAt": "2026-12-11",
+      "toolchain": "Python 3.12.10"
     },
     "languages/rust/basics.rs": {
       "sha256": "bae6fe384f260a9da4bce8f316f655c933a4f2253e4be3cca965a6b27d8aaec3",
@@ -47,14 +47,14 @@
       "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)"
     },
     "languages/sql/basics.sql": {
-      "sha256": "59ce49c7b38df23cc67cca69589370513e35437d16bb6c06d72e11335795384b",
-      "verifiedAt": "2026-12-01",
-      "toolchain": "Python 3.13.18"
+      "sha256": "22d0f9c9288c4ddd2087e62aaa51e2d16f1b9cdc3ae0669f62521d2e92d62562",
+      "verifiedAt": "2026-12-11",
+      "toolchain": "Python 3.12.10"
     },
     "languages/typescript/basics.ts": {
-      "sha256": "50965f8ce649dab5a191d3573d737073a886f550906dfa5ae7ecd6fd87f7df16",
-      "verifiedAt": "2026-12-01",
-      "toolchain": "typescript@6 / node v22.23.5"
+      "sha256": "3454149ea235046149bae0c330563df910099ac596630232029b1f6f26d9f13d",
+      "verifiedAt": "2026-12-11",
+      "toolchain": "typescript@6 / node v24.20.0"
     },
     "snippets/go/safe-root-fs.go": {
       "sha256": "4376307e346af3b96d64123b2100fda966d4495d65aa709bb6c4d02d864089ae",
@@ -62,9 +62,9 @@
       "toolchain": "go version go1.24.7 linux/amd64"
     },
     "snippets/python/retry.py": {
-      "sha256": "f51bb83a3290cee1d4e93885428cc874067edc3e4ead3c2c23bb4d78f1ae3a84",
-      "verifiedAt": "2026-12-01",
-      "toolchain": "Python 3.13.18"
+      "sha256": "c4a652f1c8355da3a27786716767854ab7750529090efd5c2d9e47f5871b3426",
+      "verifiedAt": "2026-12-11",
+      "toolchain": "Python 3.12.10"
     }
   }
 }

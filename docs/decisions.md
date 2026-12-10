@@ -26,3 +26,4 @@
 | 2026-12-01 | 評価セットを3つに分けた（作った本人の queries.json、別作者の holdout.json、調整に使わない holdout2.json） | 自分で書いた問いだけで測ると 100% と出て、実力を見誤ったため。実力は holdout2.json の値で言う | connector/eval/、connector/src/eval/thresholds.ts |
 | 2026-12-01 | verify.sh は python3.13、python3.12、python3 の順に新しい版を使う | 既定の python3 が 3.11 の環境で、基本サンプル（3.12 以降の書き方）が失敗したため | scripts/verify.sh の PY |
 | 2026-12-01 | コネクタの公開（デプロイ）と認証の方式は未決定。決まるまで外に公開しない | 公開、認証、費用は人が決めることのため。選択肢は docs/connector/design.md | connector/src/http.ts |
+| 2026-12-10 | 検証の後に「鮮度切れ」（処理系の版が記録と違う、または確かめてから 30 日以上経ったファイル）を古い順に出して再検証を促す | サンプルの陳腐化を、台帳の記録から機械で見つけるため。鮮度の判定は台帳を読むだけで、台帳の書き換えは従来どおり verify.sh の結果からのみ行う。30 日は仮の値 | connector/src/ledger.ts（findStaleEntries）、connector/scripts/update-ledger.ts、scripts/verify.sh |
