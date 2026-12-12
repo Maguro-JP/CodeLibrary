@@ -115,9 +115,7 @@
     "OLAP 関数",
     "GROUP BY すると明細が消えてしまう",
     "明細を残したまま集計値を横に付ける",
-    "グループ内でのランキング",
-    "累積和 / cumulative sum",
-    "running total"
+    "グループ内でのランキング"
   ],
   "sql/cheatsheet/条件": [
     "値によって表示を変える",
@@ -196,5 +194,15 @@
     "ユーザー入力をクエリに入れる安全な方法",
     "f-string や + で SQL を組み立てる危険",
     "' OR '1'='1"
+  ],
+  "sql/snippet/running-total-per-group": [
+    "running total",
+    "累積和 / cumulative sum",
+    "残高の推移を出したい",
+    "SUM OVER PARTITION BY",
+    "同じ日付の行がまとめて足されてしまう",
+    "ROWS BETWEEN UNBOUNDED PRECEDING",
+    "移動平均 / moving average",
+    "全体に占める割合を行ごとに出す"
   ]
 }

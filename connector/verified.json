@@ -70,6 +70,11 @@
       "sha256": "dbb0a0708af9d54b8905db2fe1326d3c03a3e3abfb3a71874472b7abc97ba202",
       "verifiedAt": "2026-12-06",
       "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)"
+    },
+    "snippets/sql/running-total-per-group.sql": {
+      "sha256": "8b0b0ae4427784da5305be14ce0db2850b76858b9716a22d48b9c65d01edf254",
+      "verifiedAt": "2026-12-12",
+      "toolchain": "Python 3.13.18"
     }
   }
 }
