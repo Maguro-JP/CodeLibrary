@@ -75,6 +75,11 @@
       "sha256": "8b0b0ae4427784da5305be14ce0db2850b76858b9716a22d48b9c65d01edf254",
       "verifiedAt": "2026-12-12",
       "toolchain": "Python 3.13.18"
+    },
+    "snippets/typescript/satisfies-exhaustive.ts": {
+      "sha256": "4c4d71ba92d65c4d753503c6a6faa5aea81d71b8f297a05f580ff6937b52272c",
+      "verifiedAt": "2026-12-13",
+      "toolchain": "typescript@6 / node v22.23.5"
     }
   }
 }
