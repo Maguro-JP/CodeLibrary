@@ -35,3 +35,4 @@
 | 2026-12-05 | bash のスニペットは `bash -euo pipefail` で実行する。SQL の実行器は、セミコロンで終わらない文と、クエリの無い expect を失敗にする | 途中で失敗したコードや、実行されなかった文が、検証台帳に「確かめた」と記録されるのを防ぐため（選ばなかった案: スニペット側に set -e を書く決まりだけにする。書き忘れを拾えない） | scripts/verify.sh の *.sh の行、languages/sql/run.py |
 | 2026-12-06 | Rust の独自エラー型のスニペットは、標準ライブラリだけで書く（thiserror、anyhow を使わない） | verify.sh は rustc だけで実行するので、外部クレートを使うコードは確かめられないため。Display に原因の文を混ぜず source() でたどる形にした（選ばなかった案: Cargo のプロジェクトにして thiserror を使う） | snippets/rust/custom-error.rs |
 | 2026-12-12 | 「running total」「累積和」の探すときの言葉を、早見表のウィンドウ関数の行から、累計のスニペットへ移した | 早見表の行には RANK の例しか無く、累計の答えが無いため（探すときの言葉は、文書に答えがあるものだけにする） | languages/sql/search-terms.json |
+| 2026-12-14 | 評価セット queries.json の satisfies と網羅性の3問に、新しいスニペットを正解として足した。別作者の holdout.json の正解は変えない | 下がった「1位で正解」は、スニペットが1位に出て、正解の一覧に無かったためで、答えとしては正しい。holdout.json は別の作者が決めた正解なので、こちらで書き換えない（選ばなかった案: 両方に足す） | connector/eval/queries.json |
