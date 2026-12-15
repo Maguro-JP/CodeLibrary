@@ -11,6 +11,11 @@ export interface RenderOptions {
   maxCodeLines: number | null;
   /** 見出しの前に付ける文字列（例: "1. "）。 */
   headingPrefix: string;
+  /**
+   * 節の抜粋の代わりに載せる、ファイル全体の文書。抜粋は前後の定義が無いと動かないため、
+   * 渡されたときは、そのまま実行できる全体のコードを載せる。
+   */
+  wholeFile?: Doc | null;
 }
 
 export function renderDoc(doc: Doc, options: RenderOptions): string {
@@ -25,10 +30,16 @@ export function renderDoc(doc: Doc, options: RenderOptions): string {
   if (doc.usage !== "") lines.push(`- 使い方: ${doc.usage}`);
   if (doc.tags.length > 0 && doc.kind === "snippet") lines.push(`- タグ: ${doc.tags.join(", ")}`);
   lines.push(`- 出典: ${doc.sourcePath} ${doc.startLine}〜${doc.endLine}行目`);
-  if (doc.codeIsExcerpt) lines.push(`- 検証済みファイルからの抜粋です。前後の定義を含む全体は \`${doc.parentId}\`。`);
+  const wholeFile = options.includeCode && doc.codeIsExcerpt ? (options.wholeFile ?? null) : null;
+  if (wholeFile !== null) {
+    lines.push(`- 下のコードは、この節（${doc.startLine}〜${doc.endLine}行目）を含むファイル全体 \`${wholeFile.id}\` です。そのまま実行できます。`);
+  } else if (doc.codeIsExcerpt) {
+    lines.push(`- 検証済みファイルからの抜粋です。前後の定義を含む全体は \`${doc.parentId}\`。`);
+  }
 
-  if (doc.code !== "") {
-    const codeLines = doc.code.split("\n");
+  const code = wholeFile?.code ?? doc.code;
+  if (code !== "") {
+    const codeLines = code.split("\n");
     if (!options.includeCode) {
       lines.push(`- コード: ${codeLines.length} 行（codelibrary_get に id を渡すと取得できます）`);
     } else {

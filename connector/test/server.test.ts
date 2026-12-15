@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -232,4 +233,26 @@ test("HTTP: web 標準の Request を渡すと、ツールの結果が返る（�
   assert.match(go, /go\/snippet\/safe-root-fs/);
   const rejected = await handler.fetch(new Request("http://localhost/mcp", { method: "POST", headers: { "content-type": "text/plain" }, body: "x" }));
   assert.ok(rejected.status >= 400, "JSON でない本文は受け付けない");
+});
+
+test("search: 返すコードは、どの問いでも単体で実行できる全体（節の抜粋なら、それを含むファイル全体）", async () => {
+  // 調整に使ってよい評価セットだけを使う（holdout2.json は確認専用なので、試験にも使わない）
+  const questions = ["queries.json", "holdout.json"].flatMap(
+    (name) => (JSON.parse(readFileSync(join(repoRoot, "connector", "eval", name), "utf8")) as { q: string }[]).map((item) => item.q),
+  );
+  let withCode = 0;
+  for (const query of questions) {
+    const output = await call("codelibrary_search", { query, response_format: "json" });
+    const hits = (output.data["hits"] ?? []) as { id: string; code?: string; code_is_excerpt: boolean; code_source_id?: string }[];
+    for (const hit of hits.filter((item) => item.code !== undefined)) {
+      withCode += 1;
+      assert.equal(hit.code_is_excerpt, false, `「${query}」で、抜粋のコードを返しています（${hit.id}）`);
+      const source = engine.get(hit.code_source_id ?? hit.id);
+      assert.ok(source && (source.kind === "snippet" || (source.kind === "basics" && !source.codeIsExcerpt)), `「${query}」のコードの出どころが、単体で実行できる文書ではありません`);
+      assert.equal(hit.code, source.code);
+    }
+    const text = (await call("codelibrary_search", { query })).text;
+    assert.doesNotMatch(text, /検証済みファイルからの抜粋です。[^\n]*\n\n```/, `「${query}」の本文で、抜粋のコードを載せています`);
+  }
+  assert.ok(withCode > 50, `コードを返した問いが少なすぎます（${withCode} 件）`);
 });

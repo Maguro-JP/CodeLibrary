@@ -5,7 +5,7 @@ import { CHARACTER_LIMIT } from "../constants.ts";
 import { KIND_LABEL } from "../render/labels.ts";
 import { renderDoc } from "../render/markdown.ts";
 import type { Engine, SearchHit, SearchResult } from "../search/engine.ts";
-import { DOC_KINDS, LANGUAGE_IDS } from "../types.ts";
+import { DOC_KINDS, LANGUAGE_IDS, type Doc } from "../types.ts";
 import { jsonResult, languageNameOf, READ_ONLY_ANNOTATIONS, responseFormatSchema, textResult, toJsonDoc } from "./shared.ts";
 
 const DESCRIPTION = `プログラミング言語の書き方・つまずきやすい点・実行して確かめたコードを、蔵書から探します。
@@ -42,7 +42,7 @@ export function registerSearchTool(server: McpServer, engine: Engine): void {
     { title: "CodeLibrary を検索", description: DESCRIPTION, inputSchema, annotations: READ_ONLY_ANNOTATIONS },
     async ({ query, language, kinds, limit, offset, include_code, response_format }) => {
       const result = engine.search({ query, language: language ?? null, kinds: kinds ?? null, limit, offset });
-      if (!result.answerable) return response_format === "json" ? jsonResult(toJson(query, result, [], offset, false)) : textResult(renderNoAnswer(engine, query, result));
+      if (!result.answerable) return response_format === "json" ? jsonResult(toJson(engine, query, result, [], offset, false)) : textResult(renderNoAnswer(engine, query, result));
 
       // 上限を超えるときは、文を切らずに件数を減らす。1件でも超えるなら、コードを外して要約だけにする
       let hits = result.hits;
@@ -56,13 +56,13 @@ export function registerSearchTool(server: McpServer, engine: Engine): void {
         withCode = false;
         text = render(engine, query, result, hits, offset, withCode, response_format);
       }
-      return response_format === "json" ? jsonResult(toJson(query, result, hits, offset, withCode)) : textResult(text);
+      return response_format === "json" ? jsonResult(toJson(engine, query, result, hits, offset, withCode)) : textResult(text);
     },
   );
 }
 
 function render(engine: Engine, query: string, result: SearchResult, hits: SearchHit[], offset: number, withCode: boolean, format: string): string {
-  if (format === "json") return JSON.stringify(toJson(query, result, hits, offset, withCode), null, 2);
+  if (format === "json") return JSON.stringify(toJson(engine, query, result, hits, offset, withCode), null, 2);
   if (hits.length === 0) return `「${query}」の結果は ${result.total} 件です。offset=${offset} はその件数以上なので、返すものがありません。offset=0 から取り直してください。`;
   const parts = [`# 「${query}」の検索結果（${result.total} 件中 ${offset + 1}〜${offset + hits.length} 件目）`];
   const codeIndex = codeHitIndex(hits, offset, withCode);
@@ -73,6 +73,7 @@ function render(engine: Engine, query: string, result: SearchResult, hits: Searc
         includeCode: index === codeIndex,
         maxCodeLines: null,
         headingPrefix: `${offset + index + 1}. `,
+        wholeFile: runnableParentOf(engine, hit.doc),
       }),
     );
   });
@@ -85,6 +86,11 @@ function render(engine: Engine, query: string, result: SearchResult, hits: Searc
  * コードの全文を付ける文書の位置。最初のページで、コードを持つ最初の1件に付ける
  * （最上位が早見表の行でも、実行して確かめたコードが1回の呼び出しで届くようにするため）。付けないときは -1。
  */
+/** 節の抜粋なら、そのまま実行できるファイル全体の文書を返す。抜粋でなければ null。 */
+export function runnableParentOf(engine: Engine, doc: Doc): Doc | null {
+  return doc.codeIsExcerpt && doc.parentId !== "" ? engine.get(doc.parentId) : null;
+}
+
 function codeHitIndex(hits: SearchHit[], offset: number, withCode: boolean): number {
   if (!withCode || offset !== 0) return -1;
   return hits.findIndex((hit) => hit.doc.code !== "");
@@ -112,12 +118,12 @@ function renderNoAnswer(engine: Engine, query: string, result: SearchResult): st
   return lines.join("\n");
 }
 
-function toJson(query: string, result: SearchResult, hits: SearchHit[], offset: number, withCode: boolean): Record<string, unknown> {
+function toJson(engine: Engine, query: string, result: SearchResult, hits: SearchHit[], offset: number, withCode: boolean): Record<string, unknown> {
   const nextOffset = offset + hits.length;
   const hasMore = result.answerable && result.total > nextOffset;
   const codeIndex = result.answerable ? codeHitIndex(hits, offset, withCode) : -1;
   const toHit = (hit: SearchHit, index: number): Record<string, unknown> => ({
-    ...toJsonDoc(hit.doc, index === codeIndex),
+    ...toJsonDoc(hit.doc, index === codeIndex, index === codeIndex ? runnableParentOf(engine, hit.doc) : null),
     score: Number(hit.score.toFixed(3)),
     coverage: Number(hit.coverage.toFixed(2)),
   });
