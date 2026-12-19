@@ -1,0 +1,14 @@
+{
+  "name": "tailwindcss-theme-variables",
+  "private": true,
+  "description": "Tailwind CSS v4 の @theme で色とフォントの変数を定義し、対応するクラスが生成されることを確かめる最小の例",
+  "type": "module",
+  "scripts": {
+    "build": "tailwindcss -i ./src/input.css -o ./dist/output.css",
+    "verify": "npm run build && node verify.mjs"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.5",
+    "tailwindcss": "4.3.5"
+  }
+}
