@@ -2,8 +2,10 @@
 # 用途: languages/ の基本サンプルと snippets/ のスニペットを全部実行し、すべて "OK" で終わるか確かめる。
 #       通ったファイルは検証台帳（connector/verified.json）に記録される。
 #       コネクタの索引は、この台帳と内容が一致するコードだけを載せる。
-# 使い方: bash scripts/verify.sh
+# 使い方: bash scripts/verify.sh [--frameworks]
+#   --frameworks を付けると frameworks/<名前>/<題材>/ の例もビルドして確かめる（台帳への記録はまだしない）
 set -u
+with_frameworks=0; [ "${1:-}" = "--frameworks" ] && with_frameworks=1
 cd "$(dirname "$0")/.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 fail=0
@@ -62,6 +64,21 @@ for f in snippets/*/*.*; do
     *) echo "FAIL  $f (verify.sh に実行方法が未登録)"; fail=1 ;;
   esac
 done
+
+# フレームワークの例。依存の取得は外部への通信になるため自動では行わず、
+# node_modules が無い例は SKIP にする。台帳はファイル単位なので、ここの結果はまだ記録しない
+if [ "$with_frameworks" = 1 ]; then
+  for d in frameworks/*/*/; do
+    [ -f "$d/package.json" ] || continue
+    d="${d%/}"
+    if [ ! -d "$d/node_modules" ]; then echo "SKIP  $d (node_modules が無い。先に依存を入れる)"; continue; fi
+    if out="$(cd "$d" && npm run --silent verify 2>&1)" && [ "$(printf '%s' "$out" | tail -n1)" = "OK" ]; then
+      echo "PASS  $d"
+    else
+      echo "FAIL  $d"; printf '%s\n' "$out" | tail -n 5; fail=1
+    fi
+  done
+fi
 
 # 検証台帳の更新。TypeScript をそのまま実行できる Node（22.18 以上）があるときだけ行う
 if command -v node >/dev/null && node -e 'process.exit(process.features.typescript ? 0 : 1)' 2>/dev/null; then
