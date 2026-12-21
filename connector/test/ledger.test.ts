@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { applyVerifyResults, parseVerifyResults, type Ledger, type LedgerEnvironment } from "../src/ledger.ts";
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { applyVerifyResults, hashDirectory, hashPath, parseVerifyResults, type Ledger, type LedgerEnvironment } from "../src/ledger.ts";
 
 /** ファイルの内容を「パス → ハッシュ」で持つ、作り物の環境。 */
 function environment(hashes: Record<string, string>): LedgerEnvironment {
@@ -49,4 +52,31 @@ test("台帳: 実行できなかったファイルは変えない。無くなっ
   assert.deepEqual(update, { added: 0, removed: 1, warnings: [] });
   assert.deepEqual(Object.keys(ledger.files), ["skipped.kt"]);
   assert.deepEqual(ledger.files["skipped.kt"], recorded("h1"));
+});
+
+test("台帳: ディレクトリのハッシュは、中身・名前の変更で変わり、node_modules と dist では変わらない", () => {
+  const root = mkdtempSync(join(tmpdir(), "ledger-dir-"));
+  try {
+    mkdirSync(join(root, "src"));
+    writeFileSync(join(root, "package.json"), "{}");
+    writeFileSync(join(root, "src", "input.css"), "a");
+    const first = hashDirectory(root);
+    assert.equal(hashPath(root), first);
+    assert.equal(hashPath(join(root, "無い")), null);
+
+    mkdirSync(join(root, "node_modules"));
+    writeFileSync(join(root, "node_modules", "x.js"), "x");
+    mkdirSync(join(root, "dist"));
+    writeFileSync(join(root, "dist", "output.css"), "y");
+    assert.equal(hashDirectory(root), first, "依存とビルドの出力は数えない");
+
+    writeFileSync(join(root, "src", "input.css"), "b");
+    const changed = hashDirectory(root);
+    assert.notEqual(changed, first, "中身が変われば値も変わる");
+
+    renameSync(join(root, "src", "input.css"), join(root, "src", "main.css"));
+    assert.notEqual(hashDirectory(root), changed, "名前が変われば値も変わる");
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });

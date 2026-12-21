@@ -4,7 +4,7 @@
  * 索引は、今の内容のハッシュが台帳と一致するコードだけを載せる。
  */
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { Verification } from "./types.ts";
 
@@ -19,6 +19,33 @@ export const LEDGER_PATH = "connector/verified.json";
 
 export function sha256Hex(content: Buffer | string): string {
   return createHash("sha256").update(content).digest("hex");
+}
+
+/** ディレクトリ単位の記録で、中身に数えないもの（依存とビルドの出力。手元ごとに違うため） */
+export const DIRECTORY_HASH_IGNORED = new Set(["node_modules", "dist", ".next", ".turbo"]);
+
+/**
+ * ディレクトリの中身を1つのハッシュにする。フレームワークの例は複数のファイルで1つなので、台帳にはディレクトリ単位で記録する。
+ * 相対パスの順に「パスとファイルのハッシュ」を並べてハッシュするので、名前の変更・追加・削除でも値が変わる。
+ */
+export function hashDirectory(directory: string): string {
+  const lines: string[] = [];
+  const walk = (relative: string): void => {
+    for (const name of readdirSync(join(directory, relative)).sort()) {
+      if (DIRECTORY_HASH_IGNORED.has(name)) continue;
+      const child = relative === "" ? name : `${relative}/${name}`;
+      if (statSync(join(directory, child)).isDirectory()) walk(child);
+      else lines.push(`${child}\t${sha256Hex(readFileSync(join(directory, child)))}`);
+    }
+  };
+  walk("");
+  return sha256Hex(lines.join("\n"));
+}
+
+/** ファイルならその中身の、ディレクトリなら hashDirectory のハッシュ。無ければ null */
+export function hashPath(path: string): string | null {
+  if (!existsSync(path)) return null;
+  return statSync(path).isDirectory() ? hashDirectory(path) : sha256Hex(readFileSync(path));
 }
 
 export function emptyLedger(): Ledger {

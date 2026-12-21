@@ -5,10 +5,10 @@
  *   verify.sh が自動で呼ぶ。手で呼ぶ必要はない。
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { applyVerifyResults, LEDGER_PATH, parseVerifyResults, readLedger, serializeLedger, sha256Hex } from "../src/ledger.ts";
+import { applyVerifyResults, LEDGER_PATH, parseVerifyResults, readLedger, serializeLedger, hashPath } from "../src/ledger.ts";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
@@ -66,7 +66,7 @@ function main(): void {
   const ledger = readLedger(repoRoot);
   const before = serializeLedger(ledger);
   const update = applyVerifyResults(ledger, parseVerifyResults(readFileSync(resultsPath, "utf8")), {
-    hashOf: (file) => (existsSync(join(repoRoot, file)) ? sha256Hex(readFileSync(join(repoRoot, file))) : null),
+    hashOf: (file) => hashPath(join(repoRoot, file)),
     today: todayInJst,
     toolchainOf,
   });

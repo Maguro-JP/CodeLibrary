@@ -3,7 +3,7 @@
 #       通ったファイルは検証台帳（connector/verified.json）に記録される。
 #       コネクタの索引は、この台帳と内容が一致するコードだけを載せる。
 # 使い方: bash scripts/verify.sh [--frameworks]
-#   --frameworks を付けると frameworks/<名前>/<題材>/ の例もビルドして確かめる（台帳への記録はまだしない）
+#   --frameworks を付けると frameworks/<名前>/<題材>/ の例もビルドして確かめる
 set -u
 with_frameworks=0; [ "${1:-}" = "--frameworks" ] && with_frameworks=1
 cd "$(dirname "$0")/.."
@@ -66,17 +66,13 @@ for f in snippets/*/*.*; do
 done
 
 # フレームワークの例。依存の取得は外部への通信になるため自動では行わず、
-# node_modules が無い例は SKIP にする。台帳はファイル単位なので、ここの結果はまだ記録しない
+# node_modules が無い例は SKIP にする。台帳にはディレクトリ単位で記録する
 if [ "$with_frameworks" = 1 ]; then
   for d in frameworks/*/*/; do
     [ -f "$d/package.json" ] || continue
     d="${d%/}"
-    if [ ! -d "$d/node_modules" ]; then echo "SKIP  $d (node_modules が無い。先に依存を入れる)"; continue; fi
-    if out="$(cd "$d" && npm run --silent verify 2>&1)" && [ "$(printf '%s' "$out" | tail -n1)" = "OK" ]; then
-      echo "PASS  $d"
-    else
-      echo "FAIL  $d"; printf '%s\n' "$out" | tail -n 5; fail=1
-    fi
+    if [ ! -d "$d/node_modules" ]; then echo "SKIP  $d (node_modules が無い。先に依存を入れる)"; printf 'SKIP\t%s\tnpm\n' "$d" >> "$results"; continue; fi
+    run "$d" npm bash -c "cd '$d' && npm run --silent verify"
   done
 fi
 
