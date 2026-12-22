@@ -204,5 +204,15 @@
     "引数を取るデコレーターの作り方",
     "try again on exception",
     "functools.wraps wrapper function"
+  ],
+  "python/snippet/bounded-concurrency": [
+    "同時実行数を制限して並行に実行する",
+    "asyncio で並列に API を呼ぶ",
+    "limit concurrency asyncio semaphore",
+    "1つ失敗したら残りをキャンセルする",
+    "全体にタイムアウトを付ける",
+    "except* で ExceptionGroup を受ける",
+    "Promise.allSettled の Python 版",
+    "asyncio.gather の代わり TaskGroup"
   ]
 }
