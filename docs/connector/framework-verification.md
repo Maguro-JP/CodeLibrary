@@ -34,6 +34,10 @@
 5. 索引では、新しい種類「framework」として扱う
    - 文書の ID は `<フレームワーク>/framework/<題材>`
    - 返すときは、フォルダー内のファイルを、パスの見出しつきでまとめて返します（1つのファイルでは動かないため）
+   - 型の持ち方（2026-12-23 に決定）: `types.ts` に `FRAMEWORK_IDS`（今は `tailwindcss`）を足し、文書の `language` の型を `LanguageId | FrameworkId` に広げます。言語絞り（`language: "tailwindcss"`）、一覧、言語名の表示は、今の仕組みのまま使えます
+   - 探すときの言葉は `frameworks/<名前>/search-terms.json` に置きます（languages/ に置くと、言語の決まりの README と basics が要るため）
+   - コードの囲み（```css など）は、文書の言語ではなく、ファイルの拡張子から決めます
+   - 選ばなかった案: (a) 近い言語（Tailwind なら css）に入れる。css は蔵書の言語に無く、Next.js と Tailwind を絞り込めない。(b) 文書に `framework` の欄を別に足す。絞り込みと表示の全部に分岐が要り、変更が広い
 
 ## 決めていないこと（人が決める）
 
