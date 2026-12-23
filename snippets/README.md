@@ -11,3 +11,4 @@
 | [sql/running-total-per-group.sql](sql/running-total-per-group.sql) | SUM OVER と PARTITION BY でグループごとの累計を出す |
 | [typescript/satisfies-exhaustive.ts](typescript/satisfies-exhaustive.ts) | satisfies と判別可能ユニオンで、書き忘れをコンパイルエラーにする |
 | [javascript/sync-plan.mjs](javascript/sync-plan.mjs) | Set の集合演算（ES2025）で2つの一覧を比べ、追加・更新・削除の計画を作る（全件削除の事故を防ぐ上限つき） |
+| [cpp/expected-pipeline.cpp](cpp/expected-pipeline.cpp) | std::expected（C++23）で、例外を使わずに失敗の理由つきで処理をつなぐ |

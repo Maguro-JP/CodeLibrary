@@ -216,5 +216,15 @@
     "入力チェックに使ってよいか",
     "条件が偽でも止まらない",
     "検査用の式ごと実行されなくなる"
+  ],
+  "cpp/snippet/expected-pipeline": [
+    "例外を使わないエラー処理",
+    "失敗の理由を戻り値で返す",
+    "文字列を安全に整数へ変換する",
+    "std::stoi の代わり",
+    "Rust の Result のような型",
+    "設定が無いときだけ既定値を使う",
+    "error handling without exceptions",
+    "chain operations that may fail"
   ]
 }

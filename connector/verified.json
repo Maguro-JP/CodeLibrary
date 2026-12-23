@@ -61,6 +61,11 @@
       "verifiedAt": "2026-12-01",
       "toolchain": "typescript@6 / node v22.23.5"
     },
+    "snippets/cpp/expected-pipeline.cpp": {
+      "sha256": "824674e238387d873b5fd0ad763859529ba1ac515a371fca3cd014ac3af185b1",
+      "verifiedAt": "2026-12-24",
+      "toolchain": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    },
     "snippets/go/safe-root-fs.go": {
       "sha256": "4376307e346af3b96d64123b2100fda966d4495d65aa709bb6c4d02d864089ae",
       "verifiedAt": "2026-12-01",
