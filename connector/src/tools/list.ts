@@ -80,6 +80,7 @@ function render(corpus: Corpus, total: number, page: Doc[], offset: number, lang
   if (format === "json") return JSON.stringify(pageJson(total, page, offset), null, 2);
   const condition = [language, kind].filter((value) => value !== undefined).join(" / ");
   if (total === 0) return `条件（${condition}）に合う文書はありません。引数なしで呼ぶと、言語ごとの件数が分かります。`;
+  if (page.length === 0) return `条件（${condition}）に合う文書は ${total} 件ありますが、この位置に表示する結果はありません。offset=0 で最初から表示できます。`;
   const lines = [`# 一覧: ${condition}（${total} 件中 ${offset + 1}〜${offset + page.length} 件目）`, ""];
   for (const doc of page) {
     lines.push(`- \`${doc.id}\` ${doc.title}（${languageNameOf(corpus, doc.language)} / ${KIND_LABEL[doc.kind]}）`);

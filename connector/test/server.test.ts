@@ -100,6 +100,31 @@ test("search: ページ分けは、続きの位置を返し、次のページは
   assert.match(text, /offset=2 を付けて呼ぶ/);
 });
 
+for (const [name, filter, key] of [
+  ["codelibrary_search", { query: "型推論" }, "hits"],
+  ["codelibrary_list", { language: "rust" }, "docs"],
+] as const) {
+  test(`${name}: 範囲外のページは空で、矛盾する件数範囲を表示しない`, async () => {
+    const first = await call(name, { ...filter, response_format: "json" });
+    const total = Number(first.data["total"]);
+    assert.ok(total > 0);
+    for (const offset of [total, total + 10]) {
+      const markdown = await call(name, { ...filter, offset });
+      assert.equal(markdown.isError, false);
+      assert.match(markdown.text, /この位置に表示する結果はありません/);
+      assert.match(markdown.text, /offset=0/);
+      assert.doesNotMatch(markdown.text, /\d+〜\d+ 件目|続きがあります/);
+      const { data } = await call(name, { ...filter, offset, response_format: "json" });
+      assert.equal(data["total"], total);
+      assert.equal(data["count"], 0);
+      assert.equal(data["offset"], offset);
+      assert.equal(data["has_more"], false);
+      assert.equal(data["next_offset"], undefined);
+      assert.deepEqual(data[key], []);
+    }
+  });
+}
+
 test("search: 言語と種類で絞り込める", async () => {
   const { data } = await call("codelibrary_search", { query: "null", language: "kotlin", kinds: ["cheatsheet"], response_format: "json" });
   const hits = data["hits"] as Record<string, unknown>[];
