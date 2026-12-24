@@ -24,8 +24,17 @@ export interface SnippetExtraction {
   problems: string[];
 }
 
-export function extractSnippet(input: SnippetInput): SnippetExtraction {
-  const { language, name, source, sourcePath, verification } = input;
+export interface Header {
+  title: string;
+  tags: string[];
+  version: string;
+  added: string;
+  summary: string;
+  usage: string;
+}
+
+/** 先頭コメントの必須項目を読む。足りない項目や書式の誤りは problems に入れる。 */
+export function parseHeader(source: string, sourcePath: string): { header: Header; problems: string[] } {
   const lines = source.split("\n");
   const metadata = new Map<MetadataKey, string>();
 
@@ -47,6 +56,20 @@ export function extractSnippet(input: SnippetInput): SnippetExtraction {
   if (added !== "" && !/^\d{4}-\d{2}-\d{2}$/.test(added)) {
     problems.push(`${sourcePath} added は YYYY-MM-DD の形で書きます（今は「${added}」）`);
   }
+  const header: Header = {
+    title: metadata.get("title") ?? "",
+    tags: (metadata.get("tags") ?? "").split(",").map((tag) => tag.trim()).filter((tag) => tag !== ""),
+    version: metadata.get("version") ?? "",
+    added,
+    summary: metadata.get("用途") ?? "",
+    usage: metadata.get("使い方") ?? "",
+  };
+  return { header, problems };
+}
+
+export function extractSnippet(input: SnippetInput): SnippetExtraction {
+  const { language, name, source, sourcePath, verification } = input;
+  const { header, problems } = parseHeader(source, sourcePath);
   if (!/^[a-z0-9][a-z0-9-]*$/.test(name)) {
     problems.push(`${sourcePath} ファイル名は英小文字・数字・ハイフンにします`);
   }
@@ -58,17 +81,18 @@ export function extractSnippet(input: SnippetInput): SnippetExtraction {
       id: `${language}/snippet/${name}`,
       kind: "snippet",
       language,
-      title: metadata.get("title") ?? "",
-      summary: metadata.get("用途") ?? "",
+      title: header.title,
+      summary: header.summary,
       syntax: "",
-      usage: metadata.get("使い方") ?? "",
+      usage: header.usage,
       code,
+      files: [],
       codeIsExcerpt: false,
       parentId: "",
-      tags: (metadata.get("tags") ?? "").split(",").map((tag) => tag.trim()).filter((tag) => tag !== ""),
+      tags: header.tags,
       searchTerms: [],
-      version: metadata.get("version") ?? "",
-      added,
+      version: header.version,
+      added: header.added,
       sourcePath,
       startLine: 1,
       endLine: code.split("\n").length,

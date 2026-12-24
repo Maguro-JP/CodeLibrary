@@ -65,6 +65,7 @@ bash scripts/verify.sh               # 全言語を検証
 ```
 languages/<言語>/   早見表 README.md、実行可能な basics.*、探すときの言葉 search-terms.json
 snippets/<言語>/    小さな実用コード（用途・使い方を先頭コメントに記載）
+frameworks/<名前>/  フレームワークの例（ファイル一式。ビルドして確かめる）
 connector/          蔵書を AI から引くための MCP サーバー（検証台帳 verified.json を含む）
 scripts/            検証スクリプト
 docs/               決定記録（decisions.md）、コネクタの設計、比較の記録、画像

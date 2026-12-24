@@ -29,17 +29,22 @@ export const DIRECTORY_HASH_IGNORED = new Set(["node_modules", "dist", ".next", 
  * 相対パスの順に「パスとファイルのハッシュ」を並べてハッシュするので、名前の変更・追加・削除でも値が変わる。
  */
 export function hashDirectory(directory: string): string {
-  const lines: string[] = [];
+  return sha256Hex(listDirectoryFiles(directory).map((path) => `${path}\t${sha256Hex(readFileSync(join(directory, path)))}`).join("\n"));
+}
+
+/** ディレクトリの中のファイルを、相対パスの順に並べる（DIRECTORY_HASH_IGNORED は除く）。 */
+export function listDirectoryFiles(directory: string): string[] {
+  const paths: string[] = [];
   const walk = (relative: string): void => {
     for (const name of readdirSync(join(directory, relative)).sort()) {
       if (DIRECTORY_HASH_IGNORED.has(name)) continue;
       const child = relative === "" ? name : `${relative}/${name}`;
       if (statSync(join(directory, child)).isDirectory()) walk(child);
-      else lines.push(`${child}\t${sha256Hex(readFileSync(join(directory, child)))}`);
+      else paths.push(child);
     }
   };
   walk("");
-  return sha256Hex(lines.join("\n"));
+  return paths;
 }
 
 /** ファイルならその中身の、ディレクトリなら hashDirectory のハッシュ。無ければ null */

@@ -1,6 +1,6 @@
 /** 文書を Markdown にする。検索結果と取得結果の両方で使う。 */
 import type { Doc } from "../types.ts";
-import { FENCE, KIND_LABEL, SUMMARY_LABEL, verificationText } from "./labels.ts";
+import { fenceOf, KIND_LABEL, SUMMARY_LABEL, verificationText } from "./labels.ts";
 
 export interface RenderOptions {
   /** 言語の表示名（例: "C++"）。 */
@@ -28,8 +28,8 @@ export function renderDoc(doc: Doc, options: RenderOptions): string {
   if (doc.syntax !== "") lines.push(`- 書き方: ${doc.syntax}`);
   if (doc.summary !== "") lines.push(`- ${SUMMARY_LABEL[doc.kind]}: ${doc.summary}`);
   if (doc.usage !== "") lines.push(`- 使い方: ${doc.usage}`);
-  if (doc.tags.length > 0 && doc.kind === "snippet") lines.push(`- タグ: ${doc.tags.join(", ")}`);
-  lines.push(`- 出典: ${doc.sourcePath} ${doc.startLine}〜${doc.endLine}行目`);
+  if (doc.tags.length > 0 && (doc.kind === "snippet" || doc.kind === "framework")) lines.push(`- タグ: ${doc.tags.join(", ")}`);
+  lines.push(doc.files.length > 0 ? `- 出典: ${doc.sourcePath}/（${doc.files.length} ファイル。package-lock.json は省略）` : `- 出典: ${doc.sourcePath} ${doc.startLine}〜${doc.endLine}行目`);
   const wholeFile = options.includeCode && doc.codeIsExcerpt ? (options.wholeFile ?? null) : null;
   if (wholeFile !== null) {
     lines.push(`- 下のコードは、この節（${doc.startLine}〜${doc.endLine}行目）を含むファイル全体 \`${wholeFile.id}\` です。そのまま実行できます。`);
@@ -42,10 +42,13 @@ export function renderDoc(doc: Doc, options: RenderOptions): string {
     const codeLines = code.split("\n");
     if (!options.includeCode) {
       lines.push(`- コード: ${codeLines.length} 行（codelibrary_get に id を渡すと取得できます）`);
+    } else if (doc.files.length > 0) {
+      // 1つのファイルでは動かないので、切らずに一式を載せる
+      for (const file of doc.files) lines.push("", `### ${file.path}`, `\`\`\`${fenceOf(file.path)}`, file.content, "```");
     } else {
       const limit = options.maxCodeLines;
       const shown = limit !== null && codeLines.length > limit ? codeLines.slice(0, limit) : codeLines;
-      lines.push("", `\`\`\`${FENCE[doc.language]}`, ...shown, "```");
+      lines.push("", `\`\`\`${fenceOf(doc.sourcePath)}`, ...shown, "```");
       if (shown.length < codeLines.length) {
         lines.push(`（${codeLines.length} 行のうち先頭 ${shown.length} 行。続きは codelibrary_get で取得できます）`);
       }

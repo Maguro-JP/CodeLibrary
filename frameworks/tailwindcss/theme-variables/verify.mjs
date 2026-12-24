@@ -1,5 +1,9 @@
-// 用途: ビルドで生成された CSS に、@theme で定義した変数と、それに対応するクラスが入っていることを確かめる。
-// 使い方: npm ci && npm run verify（最後に OK を出す）
+// title: Tailwind CSS v4 の @theme で、色とフォントのテーマ変数を定義する
+// tags: tailwindcss, @theme, theme variables, @source, css-first, design tokens
+// version: Tailwind CSS 4.3.5
+// added: 2026-12-19
+// 用途: tailwind.config.js を使わず、CSS の @theme に --color-brand-500 や --font-display を書いて、bg-brand-500 や font-display のクラスを増やす。同じ値を var(--color-brand-500) でも使える。@source で走査するファイルを絞り、使ったクラスだけを出力する。
+// 使い方: src/input.css の @theme に変数を足し、HTML でクラスを使う。npm ci && npm run verify で、生成された CSS に変数とクラスが入っていることを確かめる（最後に OK を出す）。
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("./dist/output.css", import.meta.url), "utf8");

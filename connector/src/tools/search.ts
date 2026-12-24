@@ -5,13 +5,13 @@ import { CHARACTER_LIMIT } from "../constants.ts";
 import { KIND_LABEL } from "../render/labels.ts";
 import { renderDoc } from "../render/markdown.ts";
 import type { Engine, SearchHit, SearchResult } from "../search/engine.ts";
-import { DOC_KINDS, LANGUAGE_IDS, type Doc } from "../types.ts";
+import { DOC_KINDS, SUBJECT_IDS, type Doc } from "../types.ts";
 import { jsonResult, languageNameOf, READ_ONLY_ANNOTATIONS, responseFormatSchema, textResult, toJsonDoc } from "./shared.ts";
 
 const DESCRIPTION = `プログラミング言語の書き方・つまずきやすい点・実行して確かめたコードを、蔵書から探します。
 
 返すもの: 関連の高い順の文書。コードを持つ最初の1件には、コードの全文が付きます（実行して確かめた日と処理系の版も付く）。ほかは要約と id だけで、全文は codelibrary_get で取れます。
-はっきり当たる内容が無いときは、そう伝えたうえで近い候補だけを挙げます（ライブラリやフレームワーク固有の文書は蔵書にありません）。
+はっきり当たる内容が無いときは、そう伝えたうえで近い候補だけを挙げます（フレームワークの例は一部だけです。今あるものは codelibrary_list で分かります）。
 
 問いの書き方: 短いキーワード（言語名、API 名、題材の語を3〜5個）がいちばん確実です。日本語でも英語でも構いません。言語名を入れると、その言語に絞られます。
 文章で聞いても探せますが、一致が少ないときは「近いかもしれない候補」として要約だけを返します。
@@ -23,13 +23,13 @@ const DESCRIPTION = `プログラミング言語の書き方・つまずきや�
 
 const inputSchema = z.strictObject({
   query: z.string().trim().min(1).max(300).describe("探したい内容。日本語、英語、API 名のどれでもよい。言語名を入れるとその言語に絞られる"),
-  language: z.enum(LANGUAGE_IDS).optional().describe("この言語だけに絞る（省略すると、問いの中の言語名から判断する）"),
+  language: z.enum(SUBJECT_IDS).optional().describe("この言語（またはフレームワーク）だけに絞る（省略すると、問いの中の言語名から判断する）"),
   kinds: z
     .array(z.enum(DOC_KINDS))
     .min(1)
     .max(DOC_KINDS.length)
     .optional()
-    .describe("文書の種類で絞る。cheatsheet=早見表、pitfall=つまずきやすい点、note=メモ、basics=基本サンプル、snippet=スニペット"),
+    .describe("文書の種類で絞る。cheatsheet=早見表、pitfall=つまずきやすい点、note=メモ、basics=基本サンプル、snippet=スニペット、framework=フレームワークの例"),
   limit: z.number().int().min(1).max(10).default(5).describe("返す件数の上限"),
   offset: z.number().int().min(0).default(0).describe("読み飛ばす件数（続きを取るときに使う）"),
   include_code: z.boolean().default(true).describe("コードを持つ最初の1件に、コードの全文を付けるか。要約だけでよければ false"),
@@ -101,7 +101,7 @@ function renderNoAnswer(engine: Engine, query: string, result: SearchResult): st
   const lines = [
     `# 「${query}」に、はっきり当たる内容は見つかりませんでした`,
     "",
-    `この蔵書にあるのは、${languages} の早見表・つまずきやすい点・基本サンプル・スニペットです。ライブラリやフレームワーク固有の文書は含みません。`,
+    `この蔵書にあるのは、${languages} の早見表・つまずきやすい点・基本サンプル・スニペットと、フレームワークの例の一部です。`,
     "次の手:",
     "- 短いキーワード（言語名、API 名、題材の語を3〜5個）にして検索し直す",
     "- codelibrary_list で、蔵書にある内容の一覧を見る",

@@ -9,7 +9,7 @@ import { CHARACTER_LIMIT } from "../src/constants.ts";
 import { buildCorpus } from "../src/extract/build-corpus.ts";
 import { createEngine } from "../src/search/engine.ts";
 import { createServerFor } from "../src/server.ts";
-import { DOC_KINDS, LANGUAGE_IDS } from "../src/types.ts";
+import { DOC_KINDS, SUBJECT_IDS } from "../src/types.ts";
 
 // 実際のリポジトリから蔵書を組み立て、プロセスを起こさずにクライアントとつなぐ
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -170,7 +170,7 @@ test("get: 上限を超えるときは件数を減らし、入らなかった id
 test("list: 引数なしは言語ごとの概要。条件つきは id と見出しの一覧", async () => {
   const overview = await call("codelibrary_list", { response_format: "json" });
   const languages = overview.data["languages"] as Record<string, unknown>[];
-  assert.deepEqual(languages.map((info) => info["language"]), [...LANGUAGE_IDS]);
+  assert.deepEqual(languages.map((info) => info["language"]), [...SUBJECT_IDS]);
   assert.equal(overview.data["total"], corpus.docs.length);
   const markdown = (await call("codelibrary_list", {})).text;
   for (const info of corpus.languages) assert.ok(markdown.includes(`| ${info.name} | ${info.id} |`), info.name);
@@ -182,6 +182,17 @@ test("list: 引数なしは言語ごとの概要。条件つきは id と見出�
   assert.equal(page["has_more"], true);
   assert.equal(page["next_offset"], 5);
   assert.match((await call("codelibrary_list", { language: "rust", limit: 5 })).text, /offset=5 を付けて呼ぶ/);
+});
+
+test("framework: 検索でも取得でも、ファイル一式が見出しつきで返る", async () => {
+  const id = "tailwindcss/framework/theme-variables";
+  const { text } = await call("codelibrary_search", { query: "Tailwind CSS v4: theme variables with @theme" });
+  assert.match(text, new RegExp(`id: \`${id}\``));
+  for (const heading of ["### package.json\n```json", "### src/input.css\n```css", "### verify.mjs\n```javascript"]) assert.ok(text.includes(heading), heading);
+  const docs = (await call("codelibrary_get", { ids: [id], response_format: "json" })).data["docs"] as Record<string, unknown>[];
+  assert.equal(docs[0]?.["code"], undefined);
+  assert.ok((docs[0]?.["files"] as { path: string }[]).some((file) => file.path === "src/index.html"));
+  assert.equal((await call("codelibrary_list", { language: "tailwindcss", response_format: "json" })).data["total"], 1);
 });
 
 test("compare: 言語ごとに1件ずつ並べ、当たらない言語は別に挙げる", async () => {

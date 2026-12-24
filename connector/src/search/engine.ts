@@ -2,14 +2,14 @@
  * 検索エンジン。蔵書をメモリーに載せ、BM25F（項目ごとに重みを付けた BM25）で順位を付ける。
  * 外部サービスも埋め込みモデルも使わないので、同じ問いには必ず同じ結果を返す。
  */
-import type { Corpus, Doc, DocKind, LanguageId } from "../types.ts";
+import type { Corpus, Doc, DocKind, SubjectId } from "../types.ts";
 import { parseQuery, type QueryTerm } from "./query.ts";
 import { normalizeText, tokenize } from "./tokenize.ts";
 
 export interface SearchOptions {
   query: string;
   /** 言語で絞り込む。絞り込まないときは null。 */
-  language: LanguageId | null;
+  language: SubjectId | null;
   /** 種類で絞り込む。絞り込まないときは null。 */
   kinds: readonly DocKind[] | null;
   limit: number;
@@ -30,7 +30,7 @@ export interface SearchResult {
   /** 問いに答えられる内容が見つかったか。false のとき hits は「近いが当たりとは言えない候補」。 */
   answerable: boolean;
   /** 問いから読み取った言語。 */
-  detectedLanguages: LanguageId[];
+  detectedLanguages: SubjectId[];
 }
 
 export interface Engine {
@@ -71,7 +71,7 @@ const MIN_COVERAGE = 0.25;
 /** 答えられないときに「近い候補」として見せる最大件数。 */
 const MAX_WEAK_HITS = 3;
 /** 実行して確かめたコードを持つ文書を少し優先する。 */
-const KIND_PRIOR: Record<DocKind, number> = { snippet: 1.15, basics: 1.05, cheatsheet: 1.0, pitfall: 0.95, note: 0.9 };
+const KIND_PRIOR: Record<DocKind, number> = { snippet: 1.15, framework: 1.15, basics: 1.05, cheatsheet: 1.0, pitfall: 0.95, note: 0.9 };
 /**
  * 蔵書に一度も出てこない語は「蔵書に無い話題」の証拠として重く数える。
  * ただし漢字1文字の語（「残る」「越える」のような動詞の語幹が多い）は証拠として弱いので、この倍率で軽くする。
@@ -108,7 +108,7 @@ interface Candidate extends SearchHit {
 interface RankedQuery {
   candidates: Candidate[];
   coverageOf: (matches: number[]) => number;
-  detectedLanguages: LanguageId[];
+  detectedLanguages: SubjectId[];
 }
 
 export function createEngine(corpus: Corpus): Engine {

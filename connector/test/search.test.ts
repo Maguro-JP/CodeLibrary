@@ -83,7 +83,7 @@ test("問いの解釈: 同義語を足し、手がかりにならない語は外
 
 function doc(id: string, language: LanguageId, kind: DocKind, title: string, summary: string, code = ""): Doc {
   return {
-    id, kind, language, title, summary, syntax: "", usage: "", code, codeIsExcerpt: false, parentId: "", tags: [], searchTerms: [], version: "", added: "",
+    id, kind, language, title, summary, syntax: "", usage: "", code, files: [], codeIsExcerpt: false, parentId: "", tags: [], searchTerms: [], version: "", added: "",
     sourcePath: "x", startLine: 1, endLine: 1, verification: code === "" ? null : { sha256: "x", verifiedAt: "2026-12-01", toolchain: "t" },
   };
 }

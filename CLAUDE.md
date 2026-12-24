@@ -22,6 +22,7 @@
   - `用途:` 何に使うか / `使い方:` 呼び出し方
 - スニペットは単体実行で自己検証し、最後に `OK` を出力する。`scripts/verify.sh` が自動で実行する。
 - 新しいスニペットは既存（`snippets/` 配下）と用途が重複しないこと。
+- フレームワークの例は `frameworks/<名前>/<題材>/` にファイル一式で置く（`package.json` は版を固定し、`verify.mjs` の先頭コメントにスニペットと同じ項目を書く）。探すときの言葉は `frameworks/<名前>/search-terms.json`。変えたら `bash scripts/verify.sh --frameworks` を通す。
 - 新しい言語を足したら `scripts/verify.sh` の一覧と、ルート README の表を更新する。
 
 ## 検証

@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "files": {
     "frameworks/tailwindcss/theme-variables": {
-      "sha256": "3c5b572e5939f61ac54a25275c6f764646509cf4fbf055e6a19727dd78f1e5c1",
-      "verifiedAt": "2026-12-21",
+      "sha256": "f3930840f83013ffc7342f8a66fb609a4b8d25da086c6dceda5b1d7376b1ec86",
+      "verifiedAt": "2026-12-24",
       "toolchain": "npm 10.9.9"
     },
     "languages/bash/basics.sh": {

@@ -4,7 +4,7 @@ import * as z from "zod/v4";
 import { CHARACTER_LIMIT } from "../constants.ts";
 import { KIND_LABEL } from "../render/labels.ts";
 import type { Engine } from "../search/engine.ts";
-import { DOC_KINDS, LANGUAGE_IDS } from "../types.ts";
+import { DOC_KINDS, SUBJECT_IDS } from "../types.ts";
 import type { Corpus, Doc } from "../types.ts";
 import { jsonResult, languageNameOf, READ_ONLY_ANNOTATIONS, responseFormatSchema, textResult } from "./shared.ts";
 
@@ -15,8 +15,8 @@ language や kind を指定: その条件に合う文書の id と見出しの�
 探したい内容が決まっているときは、一覧より codelibrary_search のほうが速く届きます。`;
 
 const inputSchema = z.strictObject({
-  language: z.enum(LANGUAGE_IDS).optional().describe("この言語の文書だけを一覧する"),
-  kind: z.enum(DOC_KINDS).optional().describe("この種類の文書だけを一覧する。cheatsheet / pitfall / note / basics / snippet"),
+  language: z.enum(SUBJECT_IDS).optional().describe("この言語（またはフレームワーク）の文書だけを一覧する"),
+  kind: z.enum(DOC_KINDS).optional().describe("この種類の文書だけを一覧する。cheatsheet / pitfall / note / basics / snippet / framework"),
   limit: z.number().int().min(1).max(100).default(50).describe("返す件数の上限"),
   offset: z.number().int().min(0).default(0).describe("読み飛ばす件数（続きを取るときに使う）"),
   response_format: responseFormatSchema,
@@ -46,7 +46,7 @@ export function registerListTool(server: McpServer, engine: Engine): void {
 
 function overviewMarkdown(corpus: Corpus): string {
   const lines = [
-    `# CodeLibrary の蔵書（${corpus.docs.length} 件、${corpus.languages.length} 言語）`,
+    `# CodeLibrary の蔵書（${corpus.docs.length} 件、言語とフレームワーク ${corpus.languages.length} 種）`,
     "",
     `| 言語 | language | 対象 | ${DOC_KINDS.map((kind) => KIND_LABEL[kind]).join(" | ")} | 基本サンプルの実行 |`,
     `|---|---|---|${DOC_KINDS.map(() => "---").join("|")}|---|`,
@@ -56,7 +56,7 @@ function overviewMarkdown(corpus: Corpus): string {
   }
   lines.push(
     "",
-    "コード（基本サンプルとスニペット）は、すべて実行して確かめたものです。",
+    "コード（基本サンプル、スニペット、フレームワークの例）は、すべて実行して確かめたものです。",
     "次の手: language を指定してもう一度呼ぶと、その言語の文書の id と見出しを一覧します。内容が決まっているなら codelibrary_search が速いです。",
   );
   return lines.join("\n");

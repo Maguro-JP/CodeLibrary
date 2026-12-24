@@ -1,12 +1,12 @@
 /**
  * 問いの解釈。問いを語に分け、言語名を見つけ、手がかりにならない語を外し、同義語を足す。
  */
-import { isLanguageId, type LanguageId } from "../types.ts";
+import { isSubjectId, type SubjectId } from "../types.ts";
 import { SYNONYM_GROUPS } from "./synonyms.ts";
 import { ASCII_RUN, normalizeText, tokenize, tokenizeTerms, type Term } from "./tokenize.ts";
 
 /** 言語を指す語（小文字にした、英数字のひとかたまり）。Map にしてあるのは、constructor のような語を言語名と取り違えないため。 */
-const LANGUAGE_ALIASES = new Map<string, LanguageId>([
+const LANGUAGE_ALIASES = new Map<string, SubjectId>([
   ["python", "python"],
   ["python3", "python"],
   ["py", "python"],
@@ -35,10 +35,11 @@ const LANGUAGE_ALIASES = new Map<string, LanguageId>([
   ["dotnet", "csharp"],
   ["kotlin", "kotlin"],
   ["kt", "kotlin"],
+  ["tailwind", "tailwindcss"],
 ]);
 
 /** 言語を指す日本語の呼び名。長いものから先に見る（「ジャバスクリプト」を「ジャバ」と取り違えないため）。 */
-const JAPANESE_LANGUAGE_NAMES: readonly (readonly [string, LanguageId])[] = [
+const JAPANESE_LANGUAGE_NAMES: readonly (readonly [string, SubjectId])[] = [
   ["シェルスクリプト", "bash"],
   ["ジャバスクリプト", "javascript"],
   ["タイプスクリプト", "typescript"],
@@ -85,16 +86,17 @@ export interface ParsedQuery {
   /** 順位付けに使うトークンと重み。問いの語のトークンに、同義語のトークンを足したもの。 */
   weights: Map<string, number>;
   /** 問いから読み取った言語。 */
-  languages: LanguageId[];
+  languages: SubjectId[];
 }
 
 export function parseQuery(query: string): ParsedQuery {
-  const normalized = normalizeText(query);
-  const languages = new Set<LanguageId>();
+  // 「Tailwind CSS」は2語で1つの名前。css だけが残ると、名前の一部が内容の語として当たってしまう
+  const normalized = normalizeText(query).replace(/\btailwind\s+css\b/gi, "tailwindcss");
+  const languages = new Set<SubjectId>();
   // 言語名は、分解する前の語全体で見分ける（JavaScript を java と script に分けてから見ると Java と取り違える）
   let withoutLanguages = normalized.replace(ASCII_RUN, (run) => {
     const word = run.toLowerCase();
-    const language = LANGUAGE_ALIASES.get(word) ?? (isLanguageId(word) ? word : undefined);
+    const language = LANGUAGE_ALIASES.get(word) ?? (isSubjectId(word) ? word : undefined);
     if (language === undefined) return run;
     languages.add(language);
     return " ";
