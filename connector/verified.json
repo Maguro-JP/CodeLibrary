@@ -66,6 +66,11 @@
       "verifiedAt": "2026-12-24",
       "toolchain": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
     },
+    "snippets/csharp/single-flight-cache.cs": {
+      "sha256": "0a683027f8be8775dd765ba9a019caf69adf5d2eb1751e8ca67987f014b9e2de",
+      "verifiedAt": "2026-12-26",
+      "toolchain": "dotnet 10.0.115"
+    },
     "snippets/go/safe-root-fs.go": {
       "sha256": "4376307e346af3b96d64123b2100fda966d4495d65aa709bb6c4d02d864089ae",
       "verifiedAt": "2026-12-01",
