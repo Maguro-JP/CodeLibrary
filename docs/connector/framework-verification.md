@@ -1,6 +1,6 @@
 # フレームワークの例を「実行して確かめる」方法（成果物 8 の設計）
 
-最終更新: 2026-12-24（日本時間）。状態: 実装の順の 1〜3 は実装済み。4（Next.js の use cache）はまだです。
+最終更新: 2026-12-26（日本時間）。状態: 実装の順の 1〜4 はすべて実装済みです。
 
 ## 目的
 
@@ -36,7 +36,7 @@
    - 返すときは、フォルダー内のファイルを、パスの見出しつきでまとめて返します（1つのファイルでは動かないため）
    - 題材の説明（title、tags、version、added、用途、使い方）は、`verify.mjs` の先頭コメントに書きます。スニペットと同じ読み取りを使えるためです（2026-12-24 に決定）
    - `package-lock.json` は返答に載せません（長く、package.json から作り直せるため）。ハッシュには数えます
-   - 型の持ち方（2026-12-23 に決定）: `types.ts` に `FRAMEWORK_IDS`（今は `tailwindcss`）を足し、文書の `language` の型を `LanguageId | FrameworkId` に広げます。言語絞り（`language: "tailwindcss"`）、一覧、言語名の表示は、今の仕組みのまま使えます
+   - 型の持ち方（2026-12-23 に決定）: `types.ts` に `FRAMEWORK_IDS`（`nextjs` と `tailwindcss`）を足し、文書の `language` の型を `LanguageId | FrameworkId` に広げます。言語絞り（`language: "tailwindcss"`）、一覧、言語名の表示は、今の仕組みのまま使えます
    - 探すときの言葉は `frameworks/<名前>/search-terms.json` に置きます（languages/ に置くと、言語の決まりの README と basics が要るため）
    - コードの囲み（```css など）は、文書の言語ではなく、ファイルの拡張子から決めます
    - 選ばなかった案: (a) 近い言語（Tailwind なら css）に入れる。css は蔵書の言語に無く、Next.js と Tailwind を絞り込めない。(b) 文書に `framework` の欄を別に足す。絞り込みと表示の全部に分岐が要り、変更が広い

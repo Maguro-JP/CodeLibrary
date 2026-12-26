@@ -51,7 +51,8 @@ test("問いの解釈: 言語名は語全体で見分け、検索語からは外
   assert.deepEqual(parseQuery("C# の record").languages, ["csharp"]);
   assert.deepEqual(parseQuery("Node.js で非同期").languages, ["javascript"]);
   assert.deepEqual(parseQuery("Go と Rust のエラー処理").languages, ["go", "rust"]);
-  assert.deepEqual(parseQuery("Next.js のキャッシュ").languages, [], "言語名を含むだけの別の語は言語とみなさない");
+  assert.deepEqual(parseQuery("Next.js のキャッシュ").languages, ["nextjs"], "js だけを取り出して JavaScript とみなさない");
+  assert.deepEqual(parseQuery("Vue.js のキャッシュ").languages, [], "言語名を含むだけの別の語は言語とみなさない");
   assert.deepEqual(parseQuery("シェルスクリプトで後始末").languages, ["bash"], "日本語の呼び名でも見分ける");
   assert.deepEqual(parseQuery("ジャバスクリプトの配列").languages, ["javascript"], "ジャバ（Java）と取り違えない");
 });

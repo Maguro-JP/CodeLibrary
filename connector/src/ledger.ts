@@ -21,8 +21,8 @@ export function sha256Hex(content: Buffer | string): string {
   return createHash("sha256").update(content).digest("hex");
 }
 
-/** ディレクトリ単位の記録で、中身に数えないもの（依存とビルドの出力。手元ごとに違うため） */
-export const DIRECTORY_HASH_IGNORED = new Set(["node_modules", "dist", ".next", ".turbo"]);
+/** ディレクトリ単位の記録で、中身に数えないもの（依存とビルドの出力、ビルドが書き出す型の定義。手元ごとに違うため） */
+export const DIRECTORY_HASH_IGNORED = new Set(["node_modules", "dist", ".next", ".turbo", "next-env.d.ts"]);
 
 /**
  * ディレクトリの中身を1つのハッシュにする。フレームワークの例は複数のファイルで1つなので、台帳にはディレクトリ単位で記録する。

@@ -1,7 +1,7 @@
 /**
  * 問いの解釈。問いを語に分け、言語名を見つけ、手がかりにならない語を外し、同義語を足す。
  */
-import { isSubjectId, type SubjectId } from "../types.ts";
+import { isFrameworkId, isSubjectId, type SubjectId } from "../types.ts";
 import { SYNONYM_GROUPS } from "./synonyms.ts";
 import { ASCII_RUN, normalizeText, tokenize, tokenizeTerms, type Term } from "./tokenize.ts";
 
@@ -35,6 +35,7 @@ const LANGUAGE_ALIASES = new Map<string, SubjectId>([
   ["dotnet", "csharp"],
   ["kotlin", "kotlin"],
   ["kt", "kotlin"],
+  ["next.js", "nextjs"],
   ["tailwind", "tailwindcss"],
 ]);
 
@@ -66,6 +67,9 @@ const ENGLISH_STOP_WORDS = new Set(
 
 /** 問いによく付くが、内容の手がかりにならない日本語の語（トークンにしたあとの形で比べる）。 */
 const JAPANESE_STOP_TOKENS = new Set(["理由", "方法", "場合", "意味", "問題", "必要", "違", "何", "時", "際", "方", "良", "聞", "教", "知"]);
+
+/** フレームワークを名指しした問いでは、名前の一部（next/image の next）と版の番号は、どの文書にも当たるので手がかりにしない。 */
+const FRAMEWORK_NOISE = /^(?:next|v?\d+(?:\.\d+)*)$/i;
 
 /** 同義語として足した語の重み（問いにそのまま書かれた語は 1）。 */
 const EXPANSION_WEIGHT = 0.6;
@@ -110,12 +114,14 @@ export function parseQuery(query: string): ParsedQuery {
   let terms: QueryTerm[] = [];
   const dropped: QueryTerm[] = [];
   const seen = new Set<string>();
+  const namesFramework = [...languages].some(isFrameworkId);
   for (const term of tokenizeTerms(withoutLanguages)) {
     const key = term.tokens.join(" ");
     if (seen.has(key)) continue;
     seen.add(key);
     const isStopWord =
       (term.kind === "ascii" && ENGLISH_STOP_WORDS.has(term.raw.toLowerCase())) ||
+      (term.kind === "ascii" && namesFramework && FRAMEWORK_NOISE.test(term.raw)) ||
       (term.kind === "cjk" && term.tokens.every((token) => JAPANESE_STOP_TOKENS.has(token)));
     (isStopWord ? dropped : terms).push({ ...term, alternatives: [] });
   }

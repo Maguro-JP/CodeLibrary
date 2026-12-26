@@ -30,7 +30,7 @@ assert.match(textOf(get), /実行して確認済み/);
 assert.match(textOf(get), /def retry\(/);
 
 const list = await client.callTool({ name: "codelibrary_list", arguments: {} });
-assert.match(textOf(list), /CodeLibrary の蔵書（\d+ 件、言語とフレームワーク 12 種）/);
+assert.match(textOf(list), /CodeLibrary の蔵書（\d+ 件、言語とフレームワーク 13 種）/);
 
 const compare = await client.callTool({ name: "codelibrary_compare", arguments: { query: "エラー処理", languages: ["go", "rust"] } });
 assert.match(textOf(compare), /## Go: /);

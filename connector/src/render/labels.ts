@@ -26,6 +26,7 @@ const FENCE_BY_EXTENSION = new Map<string, string>([
   ["js", "javascript"],
   ["mjs", "javascript"],
   ["ts", "typescript"],
+  ["tsx", "tsx"],
   ["go", "go"],
   ["rs", "rust"],
   ["java", "java"],

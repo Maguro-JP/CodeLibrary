@@ -1,0 +1,20 @@
+{
+  "name": "nextjs-use-cache",
+  "private": true,
+  "description": "Next.js 16 の Cache Components で、覚える部分と毎回作る部分を1つのページに混ぜ、タグで更新できることを確かめる最小の例",
+  "type": "module",
+  "scripts": {
+    "build": "next build",
+    "verify": "NEXT_TELEMETRY_DISABLED=1 npm run build && NEXT_TELEMETRY_DISABLED=1 node verify.mjs"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "@types/react": "19.3.4",
+    "typescript": "6.0.3"
+  }
+}

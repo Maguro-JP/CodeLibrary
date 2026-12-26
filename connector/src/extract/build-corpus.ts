@@ -17,6 +17,7 @@ const SEARCH_TERMS_FILE = "search-terms.json";
 
 /** フレームワークの表示名と用途。1つの言語の README に当たるものが無いので、ここに書く。 */
 const FRAMEWORK_INFO: Record<FrameworkId, { name: string; purpose: string }> = {
+  nextjs: { name: "Next.js", purpose: "React で画面とサーバーの処理を書く Web フレームワーク" },
   tailwindcss: { name: "Tailwind CSS", purpose: "クラス名で見た目を組み立てる CSS フレームワーク" },
 };
 

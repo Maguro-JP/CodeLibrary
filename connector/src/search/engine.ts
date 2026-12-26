@@ -241,13 +241,15 @@ function isAnswerable(candidates: Candidate[], coverageOf: (matches: number[]) =
 function indexDoc(doc: Doc): IndexedDoc {
   // ファイル全体の基本サンプルは、中身で引くと全部の問いに当たってしまう。見出しと説明だけで引き、中身は節の側で引く
   const isWholeFile = doc.kind === "basics" && !doc.codeIsExcerpt;
+  // フレームワークの例も、設定や定型の語（form、server など）が題材と関係なく当たるので、中身では引かない
+  const skipsCode = isWholeFile || doc.kind === "framework";
   const texts: Record<Field, string> = {
     title: doc.title,
     tags: doc.tags.join(" "),
     syntax: doc.syntax,
     summary: `${doc.summary} ${doc.usage}`,
     searchTerms: doc.searchTerms.join(" "),
-    code: isWholeFile ? "" : doc.code,
+    code: skipsCode ? "" : doc.code,
   };
   const frequencies = {} as Record<Field, Map<string, number>>;
   const lengths = {} as Record<Field, number>;

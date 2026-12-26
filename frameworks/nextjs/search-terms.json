@@ -1,0 +1,12 @@
+{
+  "nextjs/framework/use-cache": [
+    "ページの一部だけキャッシュする",
+    "データを変えたらキャッシュを消す",
+    "fetch の結果を使い回す",
+    "静的な部分と動的な部分を混ぜる",
+    "ログイン中のユーザー名だけ動的にする",
+    "on-demand revalidation by tag",
+    "partial prerendering example",
+    "unstable_cache の代わり"
+  ]
+}

@@ -20,7 +20,7 @@ export const LANGUAGE_IDS = [
 export type LanguageId = (typeof LANGUAGE_IDS)[number];
 
 /** 実際にビルドして確かめた例を置くフレームワーク。frameworks/<ID>/<題材>/ に対応する。 */
-export const FRAMEWORK_IDS = ["tailwindcss"] as const;
+export const FRAMEWORK_IDS = ["nextjs", "tailwindcss"] as const;
 
 export type FrameworkId = (typeof FRAMEWORK_IDS)[number];
 

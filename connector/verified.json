@@ -1,6 +1,11 @@
 {
   "schemaVersion": 1,
   "files": {
+    "frameworks/nextjs/use-cache": {
+      "sha256": "17cb2eb51131b4e4280188033c6553fc74ee33aaae71b247ec2e56c321ed4eca",
+      "verifiedAt": "2026-12-26",
+      "toolchain": "npm 10.9.9"
+    },
     "frameworks/tailwindcss/theme-variables": {
       "sha256": "f3930840f83013ffc7342f8a66fb609a4b8d25da086c6dceda5b1d7376b1ec86",
       "verifiedAt": "2026-12-24",
