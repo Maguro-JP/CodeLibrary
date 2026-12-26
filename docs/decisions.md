@@ -45,3 +45,4 @@
 | 2026-12-26 | フレームワークの例は、コードの中身では検索に当てない。フレームワークを名指しした問いでは、版の番号と名前の一部（next）を手がかりから外す | 設定や定型の語に当たり、蔵書に無い問い（Server Actions、next/font）に無関係な例を返したため。選ばなかった案: 答えるとみなす下限を上げる（言語の問いの精度が下がる） | connector/src/search/engine.ts の indexDoc、query.ts の FRAMEWORK_NOISE |
 | 2026-12-26 | content-audit の許可リスト（.contentallow）には、値の全体に当たる正規表現だけを書く | 部分に当たる形では、別の金額やアドレスまで見逃す。選ばなかった案: ファイルごと許可する | .contentallow |
 | 2026-12-26 | 定期実行を2本とも週1回（月曜 08:00 と 09:00、日本時間）に下げる | 頻度を下げる指示。週1回は、以前の指示の下限（最低でも週に1回）から取った | scheduler（ルーティンの設定） |
+| 2026-12-26 | コネクタの公開の準備は、固定トークンの門番（secure.ts）と Vercel Functions の入口（api/mcp.js）で作る。公開そのものはしない | 調査（docs/knowledge/2026-12-01-connector-deploy-auth.md）の推奨案。1人で使う非機密の蔵書に見合い、検査の本体を SDK に任せられる。選ばなかった案: 認証なしの秘密の URL、OAuth | connector/src/secure.ts、connector/api/mcp.js、connector/vercel.json |

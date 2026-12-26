@@ -17,6 +17,7 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "eval": "node src/eval/run-eval.ts",
     "build": "npm run index && tsc -p tsconfig.build.json",
+    "vercel-build": "npm run build",
     "smoke": "node scripts/smoke.ts",
     "bench": "node scripts/bench.ts",
     "check": "npm run verify && npm run index && npm run typecheck && npm test && npm run eval && npm run build && npm run smoke"
