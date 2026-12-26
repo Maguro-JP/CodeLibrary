@@ -6,4 +6,4 @@
 ^0 円$
 ^20 ドル$
 # スニペットのファイル名
-^running-total-per-group\.sql$
+path:snippets/sql/running-total-per-group.sql
