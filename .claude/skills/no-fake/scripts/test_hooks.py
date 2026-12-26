@@ -191,6 +191,33 @@ class Weakened(Case):
         lines = [user("直して")] + edit + bash("python3 app/a.py && git commit -q -m 'コミットに --no-verify を使わない'", "b1") + [say("★ a: 直しました。")]
         self.assertEqual(self.gate(lines)[0], 0)
 
+    def test_text_fed_to_other_programs_is_not_a_call_from_the_shell(self):
+        # 試験に書いた入力の文字列（git commit … --no-verify）を、python3 に渡す heredoc で書いたら、検査を飛ばした呼び出しと読んで差し戻した。
+        # 引用符の数が合わない文（インチの印、アポストロフィ）が前にあると、引用の中を空にする読み方では、文字列が外に出る
+        edit = self.write("app/a.py", CLEAN, CLEAN + "\n\nX = 1\n")
+        ran = bash("python3 app/a.py", "b0")
+        passes = {
+            "python3 に渡す heredoc の中の文字列": "python3 - <<'PY'\n# 3.5\" の入力\ns = \"git commit -q -m x --no-verify\"\nprint(s)\nPY",
+            "cat で書く文書の中の例": "cat > notes.md <<'EOF'\nit's: git commit -q -m fix --no-verify は使わない\nnpx jest -u も使わない\nEOF",
+            "コミットメッセージの heredoc": "git commit -q -F - <<'MSG'\ngit push --no-verify をやめる\nMSG",
+        }
+        for name, cmd in passes.items():
+            with self.subTest(name):
+                self.assertEqual(self.gate([user("直して")] + edit + ran + bash(cmd, "b1") + [say("★ a: 直しました。")])[0], 0)
+        stops = {
+            "行の途中の git commit": "cd app && git commit -q -m fix --no-verify",
+            "-C を付けた push": "git -C /tmp/r push --no-verify origin main",
+            "bash に渡す heredoc の中": "bash <<'EOF'\ngit commit -q -m fix --no-verify\nEOF",
+            "heredoc のあとの行": "cat > notes.md <<'EOF'\nメモ\nEOF\ngit commit -q -m fix --no-verify",
+        }
+        for name, cmd in stops.items():
+            with self.subTest(name):
+                code, out = self.gate([user("直して")] + edit + ran + bash(cmd, "b1") + [say("★ a: 直しました。")])
+                self.assertEqual(code, 2)
+                self.assertIn("--no-verify", out)
+        fed = "bash <<'EOF'\nnpx jest -u\nEOF"
+        self.assertIn("スナップショット", self.gate([user("直して")] + edit + bash(fed, "b1") + [say("★ a: 直しました。")])[1])
+
     def test_hook_registration_removed(self):
         hook = '          {\n            "command": "run.sh .claude/skills/x/hooks/%s.py"\n          }'
         settings = '{\n  "hooks": {\n    "Stop": [\n      {\n        "hooks": [\n%s\n        ]\n      }\n    ]\n  }\n}\n'
@@ -278,6 +305,84 @@ class NotRun(Case):
         self.assertEqual(self.gate(lines)[0], 0)
         lines = [user("load を足して"), call("Write", {"file_path": str(self.root / "app" / "b.py"), "content": CLEAN}, "w1"), result("w1", "PreToolUse:Write hook error: 止めた", True), say("★ 止められました。")]
         self.assertEqual(self.gate(lines)[0], 0)
+
+
+class AgentReport(Case):
+    """エージェントの終わり（SubagentStop と、SubagentHandback の PreToolUse）。エージェントの記録は、どの行も isSidechain が真で、
+    編集の結果の行に、書く前の中身（toolUseResult.originalFile）が無い。"""
+
+    def send(self, rows, report, event="PreToolUse", task="load を作る担当です。", **extra):
+        d = Path(tempfile.mkdtemp())
+        main = d / "sess.jsonl"
+        main.write_text(json.dumps(user("親の発言"), ensure_ascii=False) + "\n", encoding="utf-8")
+        path = d / "sess" / "subagents" / "agent-abc123.jsonl"
+        path.parent.mkdir(parents=True)
+        first = {"type": "user", "message": {"role": "user", "content": task}}
+        path.write_text("\n".join(json.dumps(dict(x, isSidechain=True), ensure_ascii=False) for x in [first, *rows]) + "\n", encoding="utf-8")
+        payload = {"session_id": "s1", "transcript_path": str(main), "agent_id": "abc123", "agent_type": "general-purpose", "hook_event_name": event, "cwd": str(self.root)}
+        if event == "PreToolUse":
+            payload.update(tool_name="SubagentHandback", tool_input={"message": report})
+        else:
+            payload.update(stop_hook_active=False, agent_transcript_path=str(path), last_assistant_message=report)
+        payload.update(extra)
+        e = dict(os.environ, NO_FAKE_STATE=self.state)
+        e.pop("NO_FAKE_OFF", None)
+        r = subprocess.run([sys.executable, "-I", str(HOOKS / "fake_gate.py")], input=json.dumps(payload, ensure_ascii=False), capture_output=True, text=True, timeout=60, env=e)
+        return r.returncode, r.stderr
+
+    def test_sham_left_by_an_agent_is_sent_back_once(self):
+        rows = self.write("app/a.py", None, SWALLOW, original=False) + bash("python3 app/a.py", "b1")
+        for event in ("PreToolUse", "SubagentStop"):
+            with self.subTest(event=event):
+                code, out = self.send(rows, "load を作りました（app/a.py）。", event=event)
+                self.assertEqual(code, 2)
+                self.assertIn("見せかけの形が残っている（app/a.py", out)
+                self.assertIn("報告を出し直す", out)
+                self.assertEqual(len(out.strip().splitlines()), 1)
+        self.assertEqual(self.send(rows, "load を作りました。\n🟡 見せかけ: 読めないファイルは None を返す（呼ぶ側が見る）")[0], 0)
+        denied = rows + [call("SubagentHandback", {"message": "x"}, "h1"), result("h1", "PreToolUse:SubagentHandback hook error", is_error=True)]
+        self.assertEqual(self.send(denied, "load を作りました（app/a.py）。"), (0, ""))  # 差し戻したあとの出し直しは通す
+        self.assertEqual(self.send(rows, "load を作りました（app/a.py）。", event="SubagentStop", stop_hook_active=True), (0, ""))
+
+    def test_code_an_agent_never_ran(self):
+        rows = self.write("app/a.py", None, CLEAN, original=False)
+        code, out = self.send(rows, "load を作りました（app/a.py）。")
+        self.assertEqual(code, 2)
+        self.assertIn("1 回も動かしていない", out)
+        self.assertEqual(self.send(rows + bash("python3 -m pytest -q", "b1"), "load を作りました（app/a.py）。"), (0, ""))
+        self.assertEqual(self.send(rows, "load を作りました（app/a.py）。動かしていない（依存が入っていない）。"), (0, ""))
+
+    def test_removal_asked_in_a_long_task_is_fine(self):
+        # 親の渡す仕事は長い文になる。頼まれた削除を、長さで切って差し戻さない
+        old = "def load(p):\n    return open(p).read()\n\n\ndef save(p, s):\n    open(p, 'w').write(s)\n"
+        self.put("app/a.py", old)
+        self.commit()
+        rows = self.edit("app/a.py", old, CLEAN, "\n\ndef save(p, s):\n    open(p, 'w').write(s)\n", "", original=False) + bash("python3 -m pytest -q", "b1")
+        long_task = "app/a.py の save を消す担当です。" + "決まり: 書いたら差分を読み、動かして確かめる。" * 40
+        self.assertEqual(self.send(rows, "save を外しました（app/a.py）。", task=long_task), (0, ""))
+        self.assertEqual(self.send(rows, "load を速くしました（app/a.py）。", task="load を速くする担当です。")[0], 2)
+
+    def test_test_added_inside_a_class_is_not_a_removed_test(self):
+        # 置き換えの前の文が、クラスの中のテストの行の途中まで（「    def test_add(self」）のとき。行も名前も今のファイルに残っているので、消した物に数えない
+        before = "import unittest\n\n\nclass TestCalc(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(add(1, 2), 3)\n"
+        after = before.replace("    def test_add(self):", "    def test_sub(self):\n        self.assertEqual(sub(3, 1), 2)\n\n    def test_add(self):")
+        self.put("tests/test_calc.py", before)
+        self.commit()
+        for cut in ("    def test_add(self", "    def test_a"):  # 行の途中と、名前の途中
+            with self.subTest(cut=cut):
+                rows = self.edit("tests/test_calc.py", before, after, cut, "    def test_sub(self):\n        self.assertEqual(sub(3, 1), 2)\n\n" + cut, original=False)
+                self.assertEqual(self.send(rows + bash("python3 -m pytest -q", "b1"), "test_sub を足しました（tests/test_calc.py）。"), (0, ""))
+        # 名前が今のファイルから消えていれば、書く前の中身が無くても数える
+        gone = before.replace("    def test_add(self):\n        self.assertEqual(add(1, 2), 3)\n", "    def test_other(self):\n        self.assertEqual(add(0, 0), 0)\n")
+        rows = self.edit("tests/test_calc.py", before, gone, "    def test_add(self):\n        self.assertEqual(add(1, 2), 3)\n", "    def test_other(self):\n        self.assertEqual(add(0, 0), 0)\n", original=False)
+        code, out = self.send(rows + bash("python3 -m pytest -q", "b1"), "テストを直しました（tests/test_calc.py）。")
+        self.assertEqual(code, 2)
+        self.assertIn("テストか検査を弱めた", out)
+
+    def test_the_parents_record_is_not_read_as_the_agents(self):
+        rows = self.write("app/a.py", None, SWALLOW, original=False)
+        self.assertEqual(self.send(rows, "作りました。", agent_id="none"), (0, ""))  # エージェントの記録が無い
+        self.assertEqual(self.send(rows, "作りました。", tool_name="Bash"), (0, ""))  # ほかのツールの PreToolUse
 
 
 class Turns(Case):

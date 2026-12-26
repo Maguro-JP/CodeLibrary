@@ -20,10 +20,11 @@ description: 自分のリポジトリで PR を作る前の確認から、マー
 
 PR を作る前と、マージする前と、main に直接 push する前に、次を順に行う。
 
-1. `python3 .claude/skills/verify-before-done/scripts/precheck.py` を動かす。`git diff --check`、validate、スキルのテスト、pytest、
+1. `python3 .claude/skills/verify-before-done/scripts/precheck.py` を動かす。`git diff --check`、CI と同じ lint、validate、スキルのテスト、pytest、
    proofread・content-audit・secret-leak-check の差分（base との分かれ目から）を 1 本で通し、結果を `~/.claude/state/pr-gate/<repo>.json` に残す。
    落ちたら聞かずに直して、もう一度動かす。手で選んで動かすと抜ける
 2. 今の HEAD で precheck が通っていれば、聞かずに PR を作る。main に直接コミットするリポジトリは、通ったら push する。
+   バグを直した PR の本文には、`python3 .claude/skills/auto-dev/scripts/issues.py fixes` が出す行（`Fixes #N`）を入れる。マージで、そのバグの Issue が閉じる（bug-first）
    PR を作ったら購読し、Actions があれば通った通知を見てから、聞かずにマージする（actions-watch）。Actions が落ちたら聞かずに直す
 3. 返事のあとではなく、検査の結果で進む。HEAD が変わったら 1 をやり直す
 4. 結果は横に 1 行書く。通ったら ✅、落ちたら ❌。基準に落ちた物を黙って出さない
@@ -112,6 +113,18 @@ API が使えず読めないときは、止まらない。owner が自分であ�
 4. PR の監視の購読を解除する。クラウドのセッションでは PR を作ると数分遅れて自動で購読され、通知が 1 件で約 9 千文字かかる。作成直後に外しても、そのあとに付く購読は消えない（2026-10-24 に 11 件の通知で観測した）。マージか close のあとに外し、「購読を開始した」の通知が来たらもう 1 回外す。
    PR を作ったら同じターンで `subscribe_pr_activity` で購読し、Actions の完了の通知が来てから、聞かずにマージする（actions-watch。方針で人のレビューが要るときだけ ❓）。解除はマージか close のあとだけ
 5. 1〜3行で報告する。PR 番号、マージ方式、後片付けの結果、報告に載せるべき差分
+
+### マージのあとに、同じブランチで次の作業を始めるとき
+
+squash マージは、PR のコミットを 1 つにまとめて main に入れる。元のブランチのコミットは main に無い（中身は入っている）ので、そのブランチに続けて積むと、済んだコミットが次の PR に混ざる。次の作業は、main の先頭から始める。作業のブランチの名前が決まっているセッション（Claude Code のクラウドのセッション）では、上から順に試し、できた所で止める。
+
+| 順 | 使える所 | やること |
+|---|---|---|
+| 1 | リモートのブランチを書き換える push（force push）ができる | 同じ名前のブランチを main の先頭から作り直す。`git fetch origin main`、`git checkout -B <ブランチ> origin/main`、まだ main に無いコミットがあれば `git cherry-pick <コミット>`、`git push --force-with-lease origin <ブランチ>` の順。書き換えてよいのは、リモートのブランチに、マージ済みのコミットと自分のコミットしか無いときだけ |
+| 2 | force push が断られた（権限の判定、ブランチの保護） | 新しい名前のブランチ（`<元の名前>-$(date +%s)`）を main の先頭から作り、まだ main に無いコミットだけを載せて、普通の push で出す。PR は新しく作る（マージ済みの PR は使わない） |
+| 3 | 新しい名前の push も断られた（push できるブランチが 1 本に決まっている） | リポジトリの設定「Automatically delete head branches」（`gh api repos/<owner>/<repo> --jq .delete_branch_on_merge` で読める）が入っていれば、マージのあとにリモートのブランチが消えるので、同じ名前を main の先頭から作り直して、普通の push で出す（リモートに無いブランチへの push は、書き換えではない）。設定はユーザーが入れる。入っていなければ、❓ で 1 行聞き、返事までは、main の先頭から作った手元のブランチで作業を続ける（待つのは push だけ） |
+
+断られた所で、main を取り込んで進めない（`git merge origin/main` で元のブランチを生かさない）。済んだコミットが残り続け、precheck のコミットメッセージの検査（`origin/main..HEAD`）が古いメッセージを拾って PR を止め、main を取り込むたびに帳簿が衝突する。断られた push を、別のツールや小分けで通そうとしない。
 
 ## 止まるときの報告
 

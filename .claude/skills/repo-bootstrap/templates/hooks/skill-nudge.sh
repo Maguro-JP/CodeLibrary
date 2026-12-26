@@ -4,12 +4,14 @@
 # 以前は全部の対応表を毎回出していたが、1 ターンに約 1300 文字かかり、ほとんどの行はその場面に無関係だった。
 # 入力の語に当たった行だけを出し、当たらなければ何も出さない。
 input="$(cat)"
-python3 - "$input" <<'PY'
+# 入力は標準入力で渡す。引数で渡すと、約 128KB を超えた入力で python3 が起動できず、126 で終わって検査が黙って外れる（B-029）
+read -r -d '' code <<'PY'
 import json, re, sys
+RAW = sys.stdin.read()
 try:
-    prompt = json.loads(sys.argv[1]).get("prompt", "") or ""
+    prompt = json.loads(RAW).get("prompt", "") or ""
 except Exception:
-    prompt = sys.argv[1]
+    prompt = RAW
 # (入力に当たる語, 出す行)。語は正規表現。全部に当たる行は無い。
 TABLE = [
     (r"PR|プルリク|push|マージ|merge", "PR を作る前・マージの前→solo-pr-flow「出す前の検証」（precheck.py を通し、通って Actions も通ったら聞かずに作ってマージする。❓ で聞くのは方針で要るとき、他の人が関わるとき、Release とタグ、取り返しのつかない操作だけ。購読の解除はマージのあと）"),
@@ -26,6 +28,7 @@ TABLE = [
     (r"ブランチ.*(整理|消|多い)|掃除|片付け|散らか|PR が多い", "散らかさない・ブランチや Routine の掃除→tidy（表や週報は同じ PR に、配布ブランチは 1 日 1 本、Release とタグは頼まれたときだけ）"),
     (r"フィードバック|トピック|並列|成果物だけ", "トピックごとにセッションを分けて成果物で回す・並列で開発→feedback-session"),
     (r"スキル.*(欲しい|足りない|要請|頼んで|にして)|要請", "スキルが欲しい・足りない→skill-request（requests.py --add で docs/reports/skill-requests.md に書き、作業の PR に入れる。Ciel が週 1 回拾う）"),
+    (r"スキル.*(使え|使わ|使い方|理解|分から|どんな|マスター|教え|忘れ)|どのスキル", "スキルを知る・場面で呼ぶ・使い方を忘れない→skill-master（当たるかを決めて Skill ツールで呼ぶ。要点は skills.py show、探すのは skills.py find）"),
     (r"スキル", "セッションを見てスキルを直す・作る→skill-upkeep／1つのスキルの診断→skill-audit／配るだけ→skill-sync"),
     (r"トークン|文脈|頭打ち|長いセッション|節約|無駄", "文脈が膨らむ・トークンを節約する→token-efficiency（読む前に探す、要る範囲だけ読む、出力を絞る、一覧には limit）"),
     (r"権限|許可|permissions|policy|auto_merge", "権限や方針を足したくなった→follow-instructions（AI は自分に権限を付与しない。ユーザーが入れる）"),
@@ -53,3 +56,4 @@ hits = [line for pat, line in TABLE if re.search(pat, prompt)]
 if hits:
     print("場面とスキル: " + "／".join(hits))
 PY
+printf '%s' "$input" | python3 -c "$code"

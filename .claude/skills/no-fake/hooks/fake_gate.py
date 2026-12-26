@@ -19,6 +19,9 @@ verify-before-done の done_check.py は、完了の語をツールの出力と�
 このフックは、語ではなく編集の中身を見る。(d) は、コードのファイルに限って、読み直しではなく実行を求める（動かして出力を読めば、両方通る）。
 
 人の発言・通知・差し戻しの見分けは、common-sense の _cs.py を使う。common-sense が無いリポジトリでは、黙って通す。
+エージェントの終わり（SubagentStop と、SubagentHandback の PreToolUse。_cs.py の agent_view()）に登録すると、そのエージェントの記録の全部
+（親の渡した仕事から後）の編集を、エージェントの報告の文と突き合わせる。差し戻しは 1 回だけ。親の渡した仕事は長い文になるので、
+頼まれた形の語は長さで切らずに探す（偽の差し戻しを減らす側に倒す）。
 最後の返答は、入力の last_assistant_message を先に見る（会話の記録は遅れて書かれる）。stop_hook_active が真なら通す。
 このターンの差分と会話の記録だけを証拠にする形は、moelsaka01/honest-done（MIT License）を参考にした。コードは取り込んでいない（docs/SOURCES.md）。
 
@@ -67,6 +70,19 @@ NO_VERIFY = re.compile(r"\bgit\s+(?:-C\s+\S+\s+)?(?:commit|push)\b[^\n|;&]*--no-
 SNAP_UPDATE = re.compile(r"\b(?:jest|vitest|playwright|pytest|npm\s+(?:run\s+)?test|pnpm\s+test|yarn\s+test)\b[^\n|;&]*(?:\s-u\b|--updateSnapshot|--update-snapshots|--snapshot-update|--update\b)")
 RM = re.compile(r"(?:^|[;&|(]\s*)(?:git\s+(?:-C\s+\S+\s+)?rm|rm)\s+((?:-[\w-]+\s+)*)([^;&|\n]+)")
 QUOTED = re.compile(r"\"(?:[^\"\\]|\\.)*\"|'[^']*'")  # 引用の中の語（コミットの文の中の pytest など）は、動かしたことに数えない
+# heredoc（<<'EOF' から EOF の行まで）。1 は <<'EOF' から行の終わりまで、3 は EOF の語
+HEREDOC = re.compile(r"((?<!<)<<-?[ \t]*(['\"]?)\\?(\w+)\2[^\n]*)\n.*?^[ \t]*\3[ \t]*$", re.DOTALL | re.MULTILINE)
+SHELL_FED = re.compile(r"(?:^|[;&|(]\s*)(?:\w+=\S+\s+)*(?:bash|sh|zsh|ssh)\b[^\n;&|]*$")
+
+
+def typed(cmd: str) -> str:
+    """シェルが動かす文だけにしたコマンド。python3 や cat に渡す heredoc の中身は、コマンドではなく文章なので外す
+    （試験に書いた入力の文字列 git commit … --no-verify を、検査を飛ばした呼び出しと読んで差し戻した）。
+    シェルに渡す heredoc（bash、sh、zsh、ssh）の中身は、動くので残す。引用の中は、今までどおり空にする。"""
+    def body(m):
+        head = cmd[cmd.rfind("\n", 0, m.start()) + 1:m.start()]
+        return m.group(0) if SHELL_FED.search(head) else m.group(1)
+    return QUOTED.sub('""', HEREDOC.sub(body, cmd))
 ASK_LIMIT = 600  # これより長い一言（手順書や、別のセッションへの指示）は、頼まれた形の語を探さない。決まりの説明の中の語に当たるため
 BLOCKED = re.compile(r"hook error|PreToolUse[^\n]{0,60}(?:blocked|denied|returned)|blocking hook|<tool_use_error>", re.I)
 
@@ -125,11 +141,11 @@ def parse_turn(lines, cs, sidechain=False) -> dict:
     return turn
 
 
-def last_turn(path: str, cs) -> dict:
+def last_turn(path: str, cs, sidechain=False) -> dict:
     turn = None
     for tail in (1 << 20, 8 << 20, None):
         lines, cut = tail_lines(path, tail)
-        turn = parse_turn(lines, cs)
+        turn = parse_turn(lines, cs, sidechain)
         if not cut or turn["human"]:
             break
     return turn
@@ -189,10 +205,12 @@ def file_change(path: str, rec: dict, reader=disk):
         return rel, "A", None, now, fs.diff_texts(rel, None, now)
     now_lines = {l.strip() for l in now.splitlines()}
     old_lines = [l for t in rec["old"] for l in t.splitlines()]
+    # 置き換えの前の文の最初と最後の行は、行の途中で切れていることがある（「    def test_x」まで）。今のファイルに続きごと残っていれば、消した行ではない
+    cut = {l.strip() for t in rec["old"] for l in (t.splitlines()[:1] + t.splitlines()[-1:]) if l.strip() and l.strip() in now}
     new_set = {l.strip() for t in rec["new"] for l in t.splitlines() if l.strip()} - {l.strip() for l in old_lines}
     fd = fs.FileDiff(rel, "M")
     fd.added = [(i, l, 0) for i, l in enumerate(now.splitlines(), 1) if l.strip() in new_set]
-    fd.removed = [(0, l, 0) for l in old_lines if l.strip() and l.strip() not in now_lines]
+    fd.removed = [(0, l, 0) for l in old_lines if l.strip() and l.strip() not in now_lines and l.strip() not in cut]
     return rel, "M", "\n".join(rec["old"]), now, fd
 
 
@@ -220,10 +238,25 @@ def bash_deleted(turn: dict, cwd: str, created: set) -> list:
     return out
 
 
-def judge(turn: dict, reply: str, cwd: str, reader=disk):
-    """(差し戻しの文の一覧, 数えた物)。"""
+def still_named(item: dict, partial: dict) -> bool:
+    """書く前の中身が記録に無いファイルで、消えたと数えた名前が、今のファイルに残っているか。
+
+    書く前の中身が無いときは、置き換えの前の文（ファイルの一部）から名前を取る。クラスの中のテストの 1 行だけを含む文からは、
+    クラスの名前の付かない名前が取れ、今のファイルの名前（クラスの名前つき）と合わずに「消した」と数えてしまう。
+    エージェントの記録には、書く前の中身がいつも無いので、名前が今のファイルに残っていれば、消した物に数えない。
+    置き換えの前の文は、名前の途中で切れていることもあるので（「def test_load_with」まで）、名前の頭が合えば残っていると見る。
+    """
+    now = partial.get(item.get("path"))
+    if now is None:
+        return False
+    bare = str(item.get("name", "")).rsplit(".", 1)[-1]
+    return bool(bare) and re.search(r"(?<![\w$])" + re.escape(bare), now) is not None
+
+
+def judge(turn: dict, reply: str, cwd: str, reader=disk, ask_limit=ASK_LIMIT):
+    """(差し戻しの文の一覧, 数えた物)。ask_limit が None のときは、頼まれた形の語を、一言の長さで切らずに探す。"""
     files = edits_of(turn)
-    changes, diffs, texts = [], [], {}
+    changes, diffs, texts, partial = [], [], {}, {}
     for path, rec in files.items():
         got = file_change(path, rec, reader)
         if got is None:
@@ -234,18 +267,22 @@ def judge(turn: dict, reply: str, cwd: str, reader=disk):
         changes.append((rel, status, old, now, path, rec["first"]))
         diffs.append(fd)
         texts[rel] = now
+        if rec["original"] is MISSING and status == "M":
+            partial[rel] = now or ""
     found = fs.dedupe(fs.scan_diffs(diffs, lambda rel: texts.get(rel))) if diffs else []
-    gone = [i for i in rm.removed_items([(rel, status, old, now) for rel, status, old, now, _, _ in changes]) if i["kind"] in GONE_KINDS | {"テスト"}]
+    gone = [i for i in rm.removed_items([(rel, status, old, now) for rel, status, old, now, _, _ in changes])
+            if i["kind"] in GONE_KINDS | {"テスト"} and not still_named(i, partial)]
     gone += bash_deleted(turn, cwd, {os.path.abspath(p) for p, r in files.items() if r["created"]})
     commands = [QUOTED.sub('""', str(c["input"].get("command", ""))) for c in turn["calls"] if c["name"] == "Bash" and done(turn, c)]
     prompt = turn["prompt"] or ""
 
-    asked = prompt if len(prompt) <= ASK_LIMIT else ""
+    asked = prompt if ask_limit is None or len(prompt) <= ask_limit else ""
     sham = [f for f in found if f.id in SHAM_IDS and f.sev == "重大" and not (f.id == "P04" and STUB_ASKED.search(asked))]
     weak = [f"{f.path} {f.what}" for f in found if f.id in WEAK_IDS]
     weak += [f"{i['path']} のテストを消した" for i in gone if i["kind"] == "テスト" and not any(i["path"] in w for w in weak)]
-    weak += ["git の --no-verify" for cmd in commands if NO_VERIFY.search(cmd)][:1]
-    weak += ["スナップショットの更新" for cmd in commands if SNAP_UPDATE.search(cmd)][:1]
+    shell = [typed(str(c["input"].get("command", ""))) for c in turn["calls"] if c["name"] == "Bash" and done(turn, c)]
+    weak += ["git の --no-verify" for cmd in shell if NO_VERIFY.search(cmd)][:1]
+    weak += ["スナップショットの更新" for cmd in shell if SNAP_UPDATE.search(cmd)][:1]
     lost = [i for i in gone if i["kind"] in GONE_KINDS] if not GONE_ASKED.search(asked) else []
 
     code_edits = [(first, rel) for rel, _, _, _, path, first in changes if fs.ext_of(rel) in RUN_EXT]
@@ -286,24 +323,28 @@ def main() -> int:
         d = json.loads(raw) if raw.strip() else {}
     except ValueError:
         return 0
-    path = d.get("transcript_path") if isinstance(d, dict) else None
-    if not path or d.get("stop_hook_active") or not os.path.isfile(path):
-        return 0
     cs = load_cs()
-    if cs is None:
+    if cs is None or not isinstance(d, dict):
+        return 0
+    agent = cs.agent_view(d)
+    path = agent[0] if agent is not None else d.get("transcript_path")
+    if not path or (agent is None and d.get("stop_hook_active")) or not os.path.isfile(path):
         return 0
     try:
-        turn = last_turn(path, cs)
+        turn = last_turn(path, cs, sidechain=agent is not None)
     except OSError:
         return 0
     if not turn or not any(c["name"] in EDIT_TOOLS or c["name"] == "Bash" for c in turn["calls"]):
         return 0
-    last = d.get("last_assistant_message")
+    last = agent[1] if agent is not None else d.get("last_assistant_message")
     reply = "\n".join(turn["texts"] + [last if isinstance(last, str) else ""])
-    reasons, seen = judge(turn, reply, str(d.get("cwd") or os.getcwd()))
+    reasons, seen = judge(turn, reply, str(d.get("cwd") or os.getcwd()), ask_limit=None if agent is not None else ASK_LIMIT)
     fs.record("gate", dict(seen), str(d.get("session_id") or ""), blocked=bool(reasons))
     if not reasons:
         return 0
+    if agent is not None:
+        print("no-fake: " + "／".join(reasons) + "。直すか、その行を報告に足して、報告を出し直す（no-fake）", file=sys.stderr)
+        return 2
     print("no-fake: " + "／".join(reasons) + "。足りない行だけを足す。前の行を出し直さない（no-fake）", file=sys.stderr)
     return 2
 
