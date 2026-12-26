@@ -1,0 +1,12 @@
+{
+  "tailwindcss/framework/theme-variables": [
+    "v4 で色を追加する方法",
+    "カスタムカラーを定義する",
+    "tailwind.config.js の代わりに CSS で設定",
+    "ブランドカラーのクラスを作る",
+    "独自のフォントを登録する",
+    "use theme colors as CSS variables",
+    "customize design tokens in v4",
+    "使っていないクラスまで生成される"
+  ]
+}

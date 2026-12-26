@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -8,7 +9,7 @@ import { CHARACTER_LIMIT } from "../src/constants.ts";
 import { buildCorpus } from "../src/extract/build-corpus.ts";
 import { createEngine } from "../src/search/engine.ts";
 import { createServerFor } from "../src/server.ts";
-import { DOC_KINDS, LANGUAGE_IDS } from "../src/types.ts";
+import { DOC_KINDS, SUBJECT_IDS } from "../src/types.ts";
 
 // 実際のリポジトリから蔵書を組み立て、プロセスを起こさずにクライアントとつなぐ
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -89,6 +90,27 @@ test("search: 蔵書に無い話題には「見つからない」と返し、次
   assert.equal(data["total"], 0);
 });
 
+test("search: 蔵書に無いカタカナ語を、似た語の文書で「答えられる」としない", async () => {
+  for (const query of ["パスワード", "クラスター", "リストア", "ロードマップ", "プロファイル", "グループウェア", "チェックリスト", "バイパス", "スクリーン", "インターン"]) {
+    const { data } = await call("codelibrary_search", { query, response_format: "json" });
+    assert.equal(data["answerable"], false, query);
+  }
+});
+
+test("search: 言語のキーワードや constructor だけの問いにも答える。件数以上の offset は、そう伝える", async () => {
+  const when = (await call("codelibrary_search", { query: "Kotlin when", response_format: "json" })).data;
+  assert.equal(when["answerable"], true);
+  assert.ok((when["hits"] as Record<string, unknown>[]).every((hit) => hit["language"] === "kotlin"));
+  const ctor = (await call("codelibrary_search", { query: "class constructor", response_format: "json" })).data;
+  assert.equal(ctor["answerable"], true);
+  assert.deepEqual(ctor["detected_languages"], []);
+  const beyond = (await call("codelibrary_search", { query: "class", offset: 500 })).text;
+  assert.match(beyond, /offset=500 はその件数以上/);
+  assert.match((await call("codelibrary_list", { language: "rust", offset: 9999 })).text, /offset=9999 はその件数以上/);
+  const same = await call("codelibrary_compare", { query: "エラー処理", languages: ["go", "go"] });
+  assert.equal(same.isError, true, "同じ言語を2つ並べても比較にならない");
+});
+
 test("search: ページ分けは、続きの位置を返し、次のページは別の文書になる", async () => {
   const first = (await call("codelibrary_search", { query: "型推論", limit: 2, response_format: "json" })).data;
   assert.equal(first["has_more"], true);
@@ -148,7 +170,7 @@ test("get: 上限を超えるときは件数を減らし、入らなかった id
 test("list: 引数なしは言語ごとの概要。条件つきは id と見出しの一覧", async () => {
   const overview = await call("codelibrary_list", { response_format: "json" });
   const languages = overview.data["languages"] as Record<string, unknown>[];
-  assert.deepEqual(languages.map((info) => info["language"]), [...LANGUAGE_IDS]);
+  assert.deepEqual(languages.map((info) => info["language"]), [...SUBJECT_IDS]);
   assert.equal(overview.data["total"], corpus.docs.length);
   const markdown = (await call("codelibrary_list", {})).text;
   for (const info of corpus.languages) assert.ok(markdown.includes(`| ${info.name} | ${info.id} |`), info.name);
@@ -160,6 +182,17 @@ test("list: 引数なしは言語ごとの概要。条件つきは id と見出�
   assert.equal(page["has_more"], true);
   assert.equal(page["next_offset"], 5);
   assert.match((await call("codelibrary_list", { language: "rust", limit: 5 })).text, /offset=5 を付けて呼ぶ/);
+});
+
+test("framework: 検索でも取得でも、ファイル一式が見出しつきで返る", async () => {
+  const id = "tailwindcss/framework/theme-variables";
+  const { text } = await call("codelibrary_search", { query: "Tailwind CSS v4: theme variables with @theme" });
+  assert.match(text, new RegExp(`id: \`${id}\``));
+  for (const heading of ["### package.json\n```json", "### src/input.css\n```css", "### verify.mjs\n```javascript"]) assert.ok(text.includes(heading), heading);
+  const docs = (await call("codelibrary_get", { ids: [id], response_format: "json" })).data["docs"] as Record<string, unknown>[];
+  assert.equal(docs[0]?.["code"], undefined);
+  assert.ok((docs[0]?.["files"] as { path: string }[]).some((file) => file.path === "src/index.html"));
+  assert.equal((await call("codelibrary_list", { language: "tailwindcss", response_format: "json" })).data["total"], 1);
 });
 
 test("compare: 言語ごとに1件ずつ並べ、当たらない言語は別に挙げる", async () => {
@@ -211,4 +244,26 @@ test("HTTP: web 標準の Request を渡すと、ツールの結果が返る（�
   assert.match(go, /go\/snippet\/safe-root-fs/);
   const rejected = await handler.fetch(new Request("http://localhost/mcp", { method: "POST", headers: { "content-type": "text/plain" }, body: "x" }));
   assert.ok(rejected.status >= 400, "JSON でない本文は受け付けない");
+});
+
+test("search: 返すコードは、どの問いでも単体で実行できる全体（節の抜粋なら、それを含むファイル全体）", async () => {
+  // 調整に使ってよい評価セットだけを使う（holdout2.json は確認専用なので、試験にも使わない）
+  const questions = ["queries.json", "holdout.json"].flatMap(
+    (name) => (JSON.parse(readFileSync(join(repoRoot, "connector", "eval", name), "utf8")) as { q: string }[]).map((item) => item.q),
+  );
+  let withCode = 0;
+  for (const query of questions) {
+    const output = await call("codelibrary_search", { query, response_format: "json" });
+    const hits = (output.data["hits"] ?? []) as { id: string; code?: string; code_is_excerpt: boolean; code_source_id?: string }[];
+    for (const hit of hits.filter((item) => item.code !== undefined)) {
+      withCode += 1;
+      assert.equal(hit.code_is_excerpt, false, `「${query}」で、抜粋のコードを返しています（${hit.id}）`);
+      const source = engine.get(hit.code_source_id ?? hit.id);
+      assert.ok(source && (source.kind === "snippet" || (source.kind === "basics" && !source.codeIsExcerpt)), `「${query}」のコードの出どころが、単体で実行できる文書ではありません`);
+      assert.equal(hit.code, source.code);
+    }
+    const text = (await call("codelibrary_search", { query })).text;
+    assert.doesNotMatch(text, /検証済みファイルからの抜粋です。[^\n]*\n\n```/, `「${query}」の本文で、抜粋のコードを載せています`);
+  }
+  assert.ok(withCode > 50, `コードを返した問いが少なすぎます（${withCode} 件）`);
 });

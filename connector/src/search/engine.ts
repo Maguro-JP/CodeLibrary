@@ -2,14 +2,14 @@
  * 検索エンジン。蔵書をメモリーに載せ、BM25F（項目ごとに重みを付けた BM25）で順位を付ける。
  * 外部サービスも埋め込みモデルも使わないので、同じ問いには必ず同じ結果を返す。
  */
-import type { Corpus, Doc, DocKind, LanguageId } from "../types.ts";
+import type { Corpus, Doc, DocKind, SubjectId } from "../types.ts";
 import { parseQuery, type QueryTerm } from "./query.ts";
-import { tokenize } from "./tokenize.ts";
+import { normalizeText, tokenize } from "./tokenize.ts";
 
 export interface SearchOptions {
   query: string;
   /** 言語で絞り込む。絞り込まないときは null。 */
-  language: LanguageId | null;
+  language: SubjectId | null;
   /** 種類で絞り込む。絞り込まないときは null。 */
   kinds: readonly DocKind[] | null;
   limit: number;
@@ -30,7 +30,7 @@ export interface SearchResult {
   /** 問いに答えられる内容が見つかったか。false のとき hits は「近いが当たりとは言えない候補」。 */
   answerable: boolean;
   /** 問いから読み取った言語。 */
-  detectedLanguages: LanguageId[];
+  detectedLanguages: SubjectId[];
 }
 
 export interface Engine {
@@ -71,7 +71,7 @@ const MIN_COVERAGE = 0.25;
 /** 答えられないときに「近い候補」として見せる最大件数。 */
 const MAX_WEAK_HITS = 3;
 /** 実行して確かめたコードを持つ文書を少し優先する。 */
-const KIND_PRIOR: Record<DocKind, number> = { snippet: 1.15, basics: 1.05, cheatsheet: 1.0, pitfall: 0.95, note: 0.9 };
+const KIND_PRIOR: Record<DocKind, number> = { snippet: 1.15, framework: 1.15, basics: 1.05, cheatsheet: 1.0, pitfall: 0.95, note: 0.9 };
 /**
  * 蔵書に一度も出てこない語は「蔵書に無い話題」の証拠として重く数える。
  * ただし漢字1文字の語（「残る」「越える」のような動詞の語幹が多い）は証拠として弱いので、この倍率で軽くする。
@@ -85,6 +85,8 @@ interface IndexedDoc {
   lengths: Record<Field, number>;
   /** どの項目かを問わず、この文書に現れるトークン。 */
   vocabulary: Set<string>;
+  /** この文書に現れるカタカナ語（ひと続きの並び。語尾の長音は外す）。 */
+  katakanaWords: string[];
 }
 
 const KATAKANA_WORD = /^[\p{Script=Katakana}ー]+$/u;
@@ -106,7 +108,7 @@ interface Candidate extends SearchHit {
 interface RankedQuery {
   candidates: Candidate[];
   coverageOf: (matches: number[]) => number;
-  detectedLanguages: LanguageId[];
+  detectedLanguages: SubjectId[];
 }
 
 export function createEngine(corpus: Corpus): Engine {
@@ -140,12 +142,10 @@ export function createEngine(corpus: Corpus): Engine {
   const matchOf = (entry: IndexedDoc, weighted: WeightedTerm): number => {
     if (weighted.term.alternatives.some((tokens) => tokens.every((token) => entry.vocabulary.has(token)))) return 1;
     if (KATAKANA_WORD.test(weighted.term.raw)) {
-      // カタカナ語は、2文字組が一部だけ合っても別の語のことが多い（ライフタイム と ランタイム）。
-      // 語全体か、2文字組の全部（＝その語を含む、より長い語）が文書にあるときだけ当たりとする
-      const { tokens } = weighted.term;
-      const pairs = tokens.length > 1 ? tokens.slice(0, -1) : tokens;
-      const whole = tokens[tokens.length - 1] ?? "";
-      return entry.vocabulary.has(whole) || pairs.every((token) => entry.vocabulary.has(token)) ? 1 : 0;
+      // カタカナ語は、2文字組が合っても別の語のことが多い（ライフタイム と ランタイム、スクリーン と クリーン）。
+      // 文書の中の1つのカタカナ語が、問いの語をそのまま含むときだけ当たりとする
+      const word = weighted.term.raw.replace(/ー+$/, "");
+      return entry.katakanaWords.some((candidate) => candidate.includes(word)) ? 1 : 0;
     }
     let matched = 0;
     let total = 0;
@@ -241,13 +241,15 @@ function isAnswerable(candidates: Candidate[], coverageOf: (matches: number[]) =
 function indexDoc(doc: Doc): IndexedDoc {
   // ファイル全体の基本サンプルは、中身で引くと全部の問いに当たってしまう。見出しと説明だけで引き、中身は節の側で引く
   const isWholeFile = doc.kind === "basics" && !doc.codeIsExcerpt;
+  // フレームワークの例も、設定や定型の語（form、server など）が題材と関係なく当たるので、中身では引かない
+  const skipsCode = isWholeFile || doc.kind === "framework";
   const texts: Record<Field, string> = {
     title: doc.title,
     tags: doc.tags.join(" "),
     syntax: doc.syntax,
     summary: `${doc.summary} ${doc.usage}`,
     searchTerms: doc.searchTerms.join(" "),
-    code: isWholeFile ? "" : doc.code,
+    code: skipsCode ? "" : doc.code,
   };
   const frequencies = {} as Record<Field, Map<string, number>>;
   const lengths = {} as Record<Field, number>;
@@ -262,5 +264,7 @@ function indexDoc(doc: Doc): IndexedDoc {
     frequencies[field] = counts;
     lengths[field] = tokens.length;
   }
-  return { doc, frequencies, lengths, vocabulary };
+  const katakanaRuns = normalizeText(Object.values(texts).join(" ")).match(/[\p{Script=Katakana}ー]{2,}/gu) ?? [];
+  const katakanaWords = [...new Set(katakanaRuns.map((word) => word.replace(/ー+$/, "")))];
+  return { doc, frequencies, lengths, vocabulary, katakanaWords };
 }

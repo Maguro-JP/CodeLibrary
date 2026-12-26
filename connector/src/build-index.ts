@@ -25,4 +25,4 @@ writeFileSync(outputPath, `${JSON.stringify(corpus)}\n`);
 
 const byKind = DOC_KINDS.map((kind) => `${kind} ${corpus.docs.filter((doc) => doc.kind === kind).length}`).join(" / ");
 const verified = corpus.docs.filter((doc) => doc.code !== "").length;
-console.log(`索引: ${corpus.docs.length} 件（${byKind}）、${corpus.languages.length} 言語、実行して確かめたコード ${verified} 件`);
+console.log(`索引: ${corpus.docs.length} 件（${byKind}）、言語とフレームワーク ${corpus.languages.length} 種、実行して確かめたコード ${verified} 件`);

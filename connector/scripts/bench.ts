@@ -65,7 +65,7 @@ for (const [mark, question] of QUESTIONS) {
     answered += 1;
     answeredLengths.push(text.length);
   }
-  const code = !top ? "—" : !coded ? "無し（説明文だけ）" : `\`${coded.id}\`（${coded.codeIsExcerpt ? "実行済みファイルの抜粋" : "実行済みの完全なプログラム"}）`;
+  const code = !top ? "—" : !coded ? "無し（説明文だけ）" : coded.codeIsExcerpt ? `\`${coded.parentId}\`（実行済みの完全なプログラム。\`${coded.id}\` を含む全体）` : `\`${coded.id}\`（実行済みの完全なプログラム）`;
   console.log(`| ${mark} | ${question} | 1 | ${top ? "答えた" : "はっきり当たる内容は無いと返した"} | ${top ? `\`${top.id}\`` : "—"} | ${text.length} | ${code} | ${top?.version ?? "—"} |`);
 }
 console.log("");

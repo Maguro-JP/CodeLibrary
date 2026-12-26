@@ -1,0 +1,22 @@
+/*
+ * Tailwind CSS v4 の設定は、tailwind.config.js ではなく CSS に書く。
+ * @theme の中の変数は「テーマ変数」で、名前の先頭（--color-、--font- など）に応じたクラスが生成される。
+ *   --color-brand-500 → bg-brand-500、text-brand-500、border-brand-500 など
+ *   --font-display    → font-display
+ * あわせて、:root に同じ名前の普通の CSS 変数も出力されるので、var(--color-brand-500) でも参照できる。
+ */
+/*
+ * source(none) で自動の走査を止め、@source で走査するファイルを明示する。
+ * 自動の走査は、プロジェクト内のほぼすべてのファイル（検査用のスクリプトも）からクラス名らしい文字列を拾うので、
+ * 使っていないクラスまで生成されることがある。
+ */
+@import "tailwindcss" source(none);
+
+/* index.html に書いたクラスだけが生成される */
+@source "./index.html";
+
+@theme {
+  --color-brand-500: oklch(0.63 0.24 29);
+  --color-brand-700: oklch(0.5 0.2 29);
+  --font-display: "Inter", "sans-serif";
+}

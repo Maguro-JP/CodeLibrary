@@ -194,5 +194,15 @@
     "IEEE 754 倍精度",
     "floating point rounding error",
     "why is decimal math inaccurate"
+  ],
+  "javascript/snippet/sync-plan": [
+    "2つの配列を比べて増えたものと減ったものを出す",
+    "DB の内容を CSV に合わせる",
+    "差分だけ upsert したい",
+    "外部 API のデータと突き合わせる",
+    "間違って全部消えるのを防ぐ",
+    "diff two arrays of objects by id",
+    "reconcile desired state",
+    "差集合 積集合"
   ]
 }

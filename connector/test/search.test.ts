@@ -51,7 +51,8 @@ test("問いの解釈: 言語名は語全体で見分け、検索語からは外
   assert.deepEqual(parseQuery("C# の record").languages, ["csharp"]);
   assert.deepEqual(parseQuery("Node.js で非同期").languages, ["javascript"]);
   assert.deepEqual(parseQuery("Go と Rust のエラー処理").languages, ["go", "rust"]);
-  assert.deepEqual(parseQuery("Next.js のキャッシュ").languages, [], "言語名を含むだけの別の語は言語とみなさない");
+  assert.deepEqual(parseQuery("Next.js のキャッシュ").languages, ["nextjs"], "js だけを取り出して JavaScript とみなさない");
+  assert.deepEqual(parseQuery("Vue.js のキャッシュ").languages, [], "言語名を含むだけの別の語は言語とみなさない");
   assert.deepEqual(parseQuery("シェルスクリプトで後始末").languages, ["bash"], "日本語の呼び名でも見分ける");
   assert.deepEqual(parseQuery("ジャバスクリプトの配列").languages, ["javascript"], "ジャバ（Java）と取り違えない");
 });
@@ -64,10 +65,18 @@ test("問いの解釈: 同義語を足し、手がかりにならない語は外
   assert.ok(parsed.terms[0]?.alternatives.some((tokens) => tokens.join() === "retry"));
   assert.deepEqual(parseQuery("how to sort an array without mutating it").terms.map((term) => term.raw), ["sort", "array", "mutating"]);
 
+  assert.deepEqual(parseQuery("class constructor").languages, [], "constructor や __proto__ を言語名と取り違えない");
+  assert.deepEqual(parseQuery("__proto__ toString").languages, []);
+  assert.deepEqual(parseQuery("java.net.URL").languages, [], "java.net.URL は識別子。.NET とも Java とも取り違えない");
+  assert.deepEqual(parseQuery("Kotlin when").terms.map((term) => term.raw), ["when"], "外す語しか残らないときは、その語を使う");
+  assert.deepEqual(parseQuery("SQL WITH").terms.map((term) => term.raw), ["WITH"]);
   const altsOf = (query: string, raw: string): number => parseQuery(query).terms.find((term) => term.raw === raw)?.alternatives.length ?? 0;
   assert.equal(altsOf("std::mutex で排他", "std::mutex"), 0, "識別子の一部が同義語と同じでも、言い換えでは当てない");
   assert.ok(altsOf("std::mutex で排他", "排他") > 0);
   assert.ok(altsOf("file-based app", "file-based") > 0, "ハイフンでつないだ英語は、言い換えを使う");
+  assert.equal(altsOf("パスワード", "パスワード"), 0, "カタカナ語が同義語（パス）を一部に含むだけでは、言い換えを使わない");
+  assert.ok(!parseQuery("グループウェア").weights.has("loop"), "「グループ」の中の「ループ」を同義語として拾わない");
+  assert.ok(altsOf("パス", "パス") > 0 && altsOf("サーバーのリトライ", "リトライ") > 0, "語全体が同じなら使う");
 
   const hiraganaOnly = parseQuery("つまずき");
   assert.ok(hiraganaOnly.terms.some((term) => term.tokens.includes("pitfall")), "ひらがなだけの語は、同義語を問いの語として扱う");
@@ -75,7 +84,7 @@ test("問いの解釈: 同義語を足し、手がかりにならない語は外
 
 function doc(id: string, language: LanguageId, kind: DocKind, title: string, summary: string, code = ""): Doc {
   return {
-    id, kind, language, title, summary, syntax: "", usage: "", code, codeIsExcerpt: false, parentId: "", tags: [], searchTerms: [], version: "", added: "",
+    id, kind, language, title, summary, syntax: "", usage: "", code, files: [], codeIsExcerpt: false, parentId: "", tags: [], searchTerms: [], version: "", added: "",
     sourcePath: "x", startLine: 1, endLine: 1, verification: code === "" ? null : { sha256: "x", verifiedAt: "2026-12-01", toolchain: "t" },
   };
 }

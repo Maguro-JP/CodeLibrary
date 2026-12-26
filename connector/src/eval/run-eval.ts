@@ -23,6 +23,9 @@ if (problems.length > 0) {
   process.exit(1);
 }
 
+/** 実力の確認だけに使う評価セット。問いごとの結果は表示しない。 */
+const CONFIRMATION_ONLY = "holdout2.json";
+
 const failures: string[] = [];
 const engine = createEngine(corpus);
 const percent = (value: number): string => `${(value * 100).toFixed(1)}%`;
@@ -40,7 +43,8 @@ for (const file of EVAL_FILES) {
     `  1回で正解（recall@3） ${percent(summary.recallAt3)} / recall@1 ${percent(summary.recallAt1)} / MRR ${summary.mrr.toFixed(3)} / 候補も含めた提示率 ${percent(summary.shownAt3)} / 棄却率 ${percent(summary.rejectionRate)}`,
   );
 
-  for (const result of summary.cases) {
+  // 確認用の評価セットは、外れた問いの中身を見ると調整に使ってしまう。数字だけを出す
+  for (const result of file === CONFIRMATION_ONLY ? [] : summary.cases) {
     const isPositive = result.expect.length > 0;
     const ok = isPositive ? result.rank >= 1 && result.rank <= 3 : !result.answerable;
     if (ok && !showAll) continue;

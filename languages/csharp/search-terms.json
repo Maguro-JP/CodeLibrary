@@ -199,5 +199,15 @@
     "IEnumerable を二回列挙すると遅い",
     "結果をキャッシュして使い回したい",
     "materialize the query result"
+  ],
+  "csharp/snippet/single-flight-cache": [
+    "同じキーの同時リクエストを1回にまとめる",
+    "キャッシュスタンピードを防ぐ",
+    "有効期限つきのメモリーキャッシュ",
+    "非同期の結果をキャッシュする",
+    "失敗した結果をキャッシュしない",
+    "時刻に依存する処理のテスト",
+    "deduplicate concurrent requests",
+    "async cache with TTL expiration"
   ]
 }

@@ -36,7 +36,7 @@ export function normalizeText(text: string): string {
     .normalize("NFKC")
     .replace(/c\+\+/gi, " cpp ")
     .replace(/c#/gi, " csharp ")
-    .replace(/\.net\b/gi, " dotnet ");
+    .replace(/(?<![A-Za-z0-9_])\.net\b/gi, " dotnet ");
 }
 
 /** テキストを語の列にする。トークンが1つも作れない語（1文字の英字、ひらがなだけの並び）は含めない。 */

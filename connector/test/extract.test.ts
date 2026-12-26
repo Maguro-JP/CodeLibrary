@@ -8,8 +8,8 @@ import { extractBasics } from "../src/extract/basics.ts";
 import { buildCorpus } from "../src/extract/build-corpus.ts";
 import { extractReadme } from "../src/extract/readme.ts";
 import { extractSnippet } from "../src/extract/snippet.ts";
-import { LEDGER_PATH, serializeLedger, sha256Hex, type Ledger } from "../src/ledger.ts";
-import { LANGUAGE_IDS } from "../src/types.ts";
+import { hashDirectory, LEDGER_PATH, serializeLedger, sha256Hex, type Ledger } from "../src/ledger.ts";
+import { LANGUAGE_IDS, SUBJECT_IDS } from "../src/types.ts";
 
 const VERIFICATION = { sha256: "x", verifiedAt: "2026-12-01", toolchain: "test" };
 
@@ -123,7 +123,7 @@ function makeFixtureRepo(): { root: string; ledger: Ledger } {
   write("snippets/go/sample.go", "// title: T\n// tags: a\n// version: V\n// added: 2026-12-01\n// 用途: U\n// 使い方: H\n", true);
   for (const language of LANGUAGE_IDS) {
     const ids = ["cheatsheet/ユニオン型", "cheatsheet/マップ", "pitfall/1", "note/1", "basics/1", ...(language === "go" ? ["snippet/sample"] : [])];
-    write(`languages/${language}/search-terms.json`, JSON.stringify(Object.fromEntries(ids.map((id) => [`${language}/${id}`, ["言葉1", "言葉2", "言葉3"]]))), false);
+    write(`languages/${language}/search-terms.json`, JSON.stringify(Object.fromEntries(ids.map((id) => [`${language}/${id}`, ["言葉1", "言葉2", "言葉3", "言葉4", "言葉5"]]))), false);
   }
   write("snippets/README.md", "# snippets\n", false);
   mkdirSync(join(root, "connector"), { recursive: true });
@@ -138,7 +138,7 @@ test("蔵書: 検証台帳と一致するコードだけが載る", () => {
     assert.deepEqual(ok.problems, []);
     assert.equal(ok.corpus.languages.length, LANGUAGE_IDS.length);
     assert.equal(ok.corpus.docs.filter((doc) => doc.kind === "snippet").length, 1);
-    assert.deepEqual(ok.corpus.languages.find((info) => info.id === "go")?.counts, { cheatsheet: 2, pitfall: 1, note: 1, basics: 2, snippet: 1 });
+    assert.deepEqual(ok.corpus.languages.find((info) => info.id === "go")?.counts, { cheatsheet: 2, pitfall: 1, note: 1, basics: 2, snippet: 1, framework: 0 });
 
     // 検証のあとで内容を変えると、索引は作れない
     writeFileSync(join(root, "snippets/go/sample.go"), "// changed\n");
@@ -159,11 +159,42 @@ test("蔵書: 検証台帳と一致するコードだけが載る", () => {
   }
 });
 
+test("蔵書: フレームワークの例は、検証済みのディレクトリ一式で1件になる", () => {
+  const { root, ledger } = makeFixtureRepo();
+  try {
+    const sourcePath = "frameworks/tailwindcss/sample";
+    const directory = join(root, sourcePath);
+    mkdirSync(join(directory, "src"), { recursive: true });
+    mkdirSync(join(directory, "node_modules"), { recursive: true });
+    writeFileSync(join(directory, "node_modules/ignored.js"), "x");
+    writeFileSync(join(directory, "package-lock.json"), "{}\n");
+    writeFileSync(join(directory, "src/input.css"), "@theme {}\n");
+    writeFileSync(join(directory, "verify.mjs"), "// title: T\n// tags: a\n// version: V\n// added: 2026-12-01\n// 用途: U\n// 使い方: H\n");
+    writeFileSync(join(root, "frameworks/tailwindcss/search-terms.json"), JSON.stringify({ "tailwindcss/framework/sample": ["1", "2", "3", "4", "5"] }));
+    assert.match(buildCorpus(root).problems.join("\n"), /sample は未検証です。bash scripts\/verify\.sh --frameworks/);
+
+    ledger.files[sourcePath] = { sha256: hashDirectory(directory), verifiedAt: "2026-12-01", toolchain: "test" };
+    writeFileSync(join(root, LEDGER_PATH), serializeLedger(ledger));
+    const { corpus, problems } = buildCorpus(root);
+    assert.deepEqual(problems, []);
+    const doc = corpus.docs.find((item) => item.kind === "framework");
+    assert.equal(doc?.id, "tailwindcss/framework/sample");
+    assert.deepEqual(doc?.files.map((file) => file.path), ["src/input.css", "verify.mjs"], "依存とロックファイルは載せない");
+    assert.equal(corpus.languages.find((info) => info.id === "tailwindcss")?.counts.framework, 1);
+
+    // 一式のどのファイルを変えても、確かめ直すまで載らない
+    writeFileSync(join(directory, "src/input.css"), "@theme { --color-a: red; }\n");
+    assert.match(buildCorpus(root).problems.join("\n"), /sample は検証したあとに変更されています/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("蔵書: 実際のリポジトリから問題なく作れ、コードはすべて検証の記録を持つ", () => {
   const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
   const { corpus, problems } = buildCorpus(repoRoot);
   assert.deepEqual(problems, []);
-  assert.equal(corpus.languages.length, LANGUAGE_IDS.length);
+  assert.equal(corpus.languages.length, SUBJECT_IDS.length);
   const withCode = corpus.docs.filter((doc) => doc.code !== "");
   assert.ok(withCode.length >= LANGUAGE_IDS.length * 5, "基本サンプルの節が取り出せている");
   for (const doc of withCode) {

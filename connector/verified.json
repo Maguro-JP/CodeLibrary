@@ -1,6 +1,16 @@
 {
   "schemaVersion": 1,
   "files": {
+    "frameworks/nextjs/use-cache": {
+      "sha256": "17cb2eb51131b4e4280188033c6553fc74ee33aaae71b247ec2e56c321ed4eca",
+      "verifiedAt": "2026-12-26",
+      "toolchain": "npm 10.9.9"
+    },
+    "frameworks/tailwindcss/theme-variables": {
+      "sha256": "f3930840f83013ffc7342f8a66fb609a4b8d25da086c6dceda5b1d7376b1ec86",
+      "verifiedAt": "2026-12-24",
+      "toolchain": "npm 10.9.9"
+    },
     "languages/bash/basics.sh": {
       "sha256": "7c89550f6d635b901a575be16e5a363046da8e272d55b4ed0cc7293635339026",
       "verifiedAt": "2026-12-01",
@@ -56,15 +66,50 @@
       "verifiedAt": "2026-12-01",
       "toolchain": "typescript@6 / node v22.23.5"
     },
+    "snippets/cpp/expected-pipeline.cpp": {
+      "sha256": "824674e238387d873b5fd0ad763859529ba1ac515a371fca3cd014ac3af185b1",
+      "verifiedAt": "2026-12-24",
+      "toolchain": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    },
+    "snippets/csharp/single-flight-cache.cs": {
+      "sha256": "0a683027f8be8775dd765ba9a019caf69adf5d2eb1751e8ca67987f014b9e2de",
+      "verifiedAt": "2026-12-26",
+      "toolchain": "dotnet 10.0.115"
+    },
     "snippets/go/safe-root-fs.go": {
       "sha256": "4376307e346af3b96d64123b2100fda966d4495d65aa709bb6c4d02d864089ae",
       "verifiedAt": "2026-12-01",
       "toolchain": "go version go1.24.7 linux/amd64"
     },
+    "snippets/javascript/sync-plan.mjs": {
+      "sha256": "a26748b82384f29f49ae5a93b96cd225e1011b78fc74897f1f326da3bab77bd9",
+      "verifiedAt": "2026-12-23",
+      "toolchain": "v22.23.5"
+    },
+    "snippets/python/bounded-concurrency.py": {
+      "sha256": "58636d93f5c91220074e72ba87b8caf1ec077eb9c1049ac375bf49a5f463fb73",
+      "verifiedAt": "2026-12-22",
+      "toolchain": "Python 3.13.18"
+    },
     "snippets/python/retry.py": {
       "sha256": "f51bb83a3290cee1d4e93885428cc874067edc3e4ead3c2c23bb4d78f1ae3a84",
       "verifiedAt": "2026-12-01",
       "toolchain": "Python 3.13.18"
+    },
+    "snippets/rust/custom-error.rs": {
+      "sha256": "dbb0a0708af9d54b8905db2fe1326d3c03a3e3abfb3a71874472b7abc97ba202",
+      "verifiedAt": "2026-12-06",
+      "toolchain": "rustc 1.97.0 (2d8144b78 2026-07-07)"
+    },
+    "snippets/sql/running-total-per-group.sql": {
+      "sha256": "8b0b0ae4427784da5305be14ce0db2850b76858b9716a22d48b9c65d01edf254",
+      "verifiedAt": "2026-12-12",
+      "toolchain": "Python 3.13.18"
+    },
+    "snippets/typescript/satisfies-exhaustive.ts": {
+      "sha256": "4c4d71ba92d65c4d753503c6a6faa5aea81d71b8f297a05f580ff6937b52272c",
+      "verifiedAt": "2026-12-13",
+      "toolchain": "typescript@6 / node v22.23.5"
     }
   }
 }

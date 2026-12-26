@@ -1,7 +1,7 @@
 /** ツールに共通の、入力の部品と返答の組み立て。 */
 import type { CallToolResult } from "@modelcontextprotocol/server";
 import * as z from "zod/v4";
-import type { Corpus, Doc, LanguageId } from "../types.ts";
+import type { Corpus, Doc, SubjectId } from "../types.ts";
 
 export const RESPONSE_FORMATS = ["markdown", "json"] as const;
 export type ResponseFormat = (typeof RESPONSE_FORMATS)[number];
@@ -33,12 +33,14 @@ export function errorResult(message: string): CallToolResult {
   return { content: [{ type: "text", text: message }], isError: true };
 }
 
-export function languageNameOf(corpus: Corpus, language: LanguageId): string {
+export function languageNameOf(corpus: Corpus, language: SubjectId): string {
   return corpus.languages.find((info) => info.id === language)?.name ?? language;
 }
 
 /** JSON で返すときの文書の形。 */
-export function toJsonDoc(doc: Doc, includeCode: boolean): Record<string, unknown> {
+export function toJsonDoc(doc: Doc, includeCode: boolean, wholeFile: Doc | null = null): Record<string, unknown> {
+  // 抜粋の代わりにファイル全体を載せるときは、code はそのまま実行できる全体になる
+  const code = wholeFile !== null && doc.codeIsExcerpt ? wholeFile.code : doc.code;
   return {
     id: doc.id,
     kind: doc.kind,
@@ -52,8 +54,10 @@ export function toJsonDoc(doc: Doc, includeCode: boolean): Record<string, unknow
     added: doc.added,
     has_code: doc.code !== "",
     code_lines: doc.code === "" ? 0 : doc.code.split("\n").length,
-    ...(includeCode && doc.code !== "" ? { code: doc.code } : {}),
-    code_is_excerpt: doc.codeIsExcerpt,
+    // 複数のファイルで1つの例になるものは、code の代わりに files で返す
+    ...(includeCode && code !== "" ? (doc.files.length > 0 ? { files: doc.files } : { code }) : {}),
+    ...(includeCode && code !== doc.code ? { code_source_id: wholeFile?.id } : {}),
+    code_is_excerpt: includeCode && code !== doc.code ? false : doc.codeIsExcerpt,
     parent_id: doc.parentId,
     source: { path: doc.sourcePath, start_line: doc.startLine, end_line: doc.endLine },
     verification: doc.verification === null ? null : { verified_at: doc.verification.verifiedAt, toolchain: doc.verification.toolchain },

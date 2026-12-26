@@ -2,8 +2,10 @@
 # 用途: languages/ の基本サンプルと snippets/ のスニペットを全部実行し、すべて "OK" で終わるか確かめる。
 #       通ったファイルは検証台帳（connector/verified.json）に記録される。
 #       コネクタの索引は、この台帳と内容が一致するコードだけを載せる。
-# 使い方: bash scripts/verify.sh
+# 使い方: bash scripts/verify.sh [--frameworks]
+#   --frameworks を付けると frameworks/<名前>/<題材>/ の例もビルドして確かめる
 set -u
+with_frameworks=0; [ "${1:-}" = "--frameworks" ] && with_frameworks=1
 cd "$(dirname "$0")/.."
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 fail=0
@@ -48,9 +50,10 @@ for f in snippets/*/*.*; do
   case "$f" in
     *.py) run "$f" "$PY" "$PY" "$f" ;;
     *.js|*.mjs) run "$f" node node "$f" ;;
-    *.sh) run "$f" bash bash "$f" ;;
+    # スニペットが set -e を書き忘れても、途中の失敗を拾えるようにオプションを付けて実行する
+    *.sh) run "$f" bash bash -euo pipefail "$f" ;;
     *.go) run "$f" go go run "$f" ;;
-    *.ts) run "$f" node node --experimental-strip-types "$f" ;;
+    *.ts) run "$f" npx bash -c "npx --yes -p typescript@6 tsc --strict --target es2022 --module nodenext --outDir '$tmp/snip-ts' '$f' && node '$tmp/snip-ts/$(basename "${f%.ts}").js'" ;;
     *.rs) run "$f" rustc bash -c "rustc --edition 2024 -o '$tmp/snip' '$f' && '$tmp/snip'" ;;
     *.cpp) run "$f" g++ bash -c "g++ -std=c++23 -Wall -Wextra -Werror -o '$tmp/snip' '$f' && '$tmp/snip'" ;;
     *.java) run "$f" java java "$f" ;;
@@ -61,6 +64,17 @@ for f in snippets/*/*.*; do
     *) echo "FAIL  $f (verify.sh に実行方法が未登録)"; fail=1 ;;
   esac
 done
+
+# フレームワークの例。依存の取得は外部への通信になるため自動では行わず、
+# node_modules が無い例は SKIP にする。台帳にはディレクトリ単位で記録する
+if [ "$with_frameworks" = 1 ]; then
+  for d in frameworks/*/*/; do
+    [ -f "$d/package.json" ] || continue
+    d="${d%/}"
+    if [ ! -d "$d/node_modules" ]; then echo "SKIP  $d (node_modules が無い。先に依存を入れる)"; printf 'SKIP\t%s\tnpm\n' "$d" >> "$results"; continue; fi
+    run "$d" npm bash -c "cd '$d' && npm run --silent verify"
+  done
+fi
 
 # 検証台帳の更新。TypeScript をそのまま実行できる Node（22.18 以上）があるときだけ行う
 if command -v node >/dev/null && node -e 'process.exit(process.features.typescript ? 0 : 1)' 2>/dev/null; then

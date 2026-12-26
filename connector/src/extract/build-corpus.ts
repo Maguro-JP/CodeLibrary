@@ -4,18 +4,40 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
-import { readLedger, sha256Hex, type Ledger } from "../ledger.ts";
-import { DOC_KINDS, isLanguageId, LANGUAGE_IDS } from "../types.ts";
-import type { Corpus, Doc, DocKind, LanguageInfo, Verification } from "../types.ts";
+import { hashPath, listDirectoryFiles, readLedger, type Ledger } from "../ledger.ts";
+import { DOC_KINDS, FRAMEWORK_IDS, isFrameworkId, isLanguageId, LANGUAGE_IDS } from "../types.ts";
+import type { Corpus, Doc, DocKind, FrameworkId, LanguageId, LanguageInfo, SubjectId, Verification } from "../types.ts";
 import { extractBasics } from "./basics.ts";
+import { extractFramework } from "./framework.ts";
 import { extractReadme } from "./readme.ts";
 import { extractSnippet } from "./snippet.ts";
 
 /** 言語ごとの「探すときの言葉」のファイル名。languages/<言語>/ に置く。無くてもよい。 */
 const SEARCH_TERMS_FILE = "search-terms.json";
 
+/** フレームワークの表示名と用途。1つの言語の README に当たるものが無いので、ここに書く。 */
+const FRAMEWORK_INFO: Record<FrameworkId, { name: string; purpose: string }> = {
+  nextjs: { name: "Next.js", purpose: "React で画面とサーバーの処理を書く Web フレームワーク" },
+  tailwindcss: { name: "Tailwind CSS", purpose: "クラス名で見た目を組み立てる CSS フレームワーク" },
+};
+
 /** 文書1件に必要な「探すときの言葉」の数（基本サンプルのファイル全体は除く）。 */
-const MIN_SEARCH_TERMS = 3;
+const MIN_SEARCH_TERMS = 5;
+
+/** 言語ごとの、スニペットに使える拡張子。scripts/verify.sh は拡張子で実行方法を決めるので、言語と合わないものは載せない。 */
+const SNIPPET_EXTENSIONS: Record<LanguageId, readonly string[]> = {
+  python: ["py"],
+  javascript: ["js", "mjs"],
+  typescript: ["ts"],
+  go: ["go"],
+  rust: ["rs"],
+  java: ["java"],
+  sql: ["sql"],
+  bash: ["sh"],
+  cpp: ["cpp"],
+  csharp: ["cs"],
+  kotlin: ["kt"],
+};
 
 export interface BuildResult {
   corpus: Corpus;
@@ -27,6 +49,14 @@ export function buildCorpus(repoRoot: string): BuildResult {
   const docs: Doc[] = [];
   const infos: Omit<LanguageInfo, "counts">[] = [];
   const ledger = readLedger(repoRoot);
+
+  // 新しい言語のフォルダーを足しただけでは載らない。黙って無視せず、直す場所を知らせる
+  const languagesRoot = join(repoRoot, "languages");
+  for (const entry of existsSync(languagesRoot) ? readdirSync(languagesRoot) : []) {
+    if (statSync(join(languagesRoot, entry)).isDirectory() && !isLanguageId(entry)) {
+      problems.push(`languages/${entry}/ は、コネクタがまだ知らない言語です。connector/src/types.ts の LANGUAGE_IDS、src/search/query.ts の言語名、src/render/labels.ts の FENCE_BY_EXTENSION に足してください`);
+    }
+  }
 
   for (const language of LANGUAGE_IDS) {
     const directory = `languages/${language}`;
@@ -74,6 +104,11 @@ export function buildCorpus(repoRoot: string): BuildResult {
     for (const file of readdirSync(join(snippetsRoot, directory)).sort()) {
       if (file.endsWith(".md")) continue;
       const snippetPath = `snippets/${directory}/${file}`;
+      const extension = file.includes(".") ? file.slice(file.lastIndexOf(".") + 1) : "";
+      if (!SNIPPET_EXTENSIONS[directory].includes(extension)) {
+        problems.push(`${snippetPath} の拡張子は、${directory} のスニペットに使えません（使えるのは ${SNIPPET_EXTENSIONS[directory].join("、")}）`);
+        continue;
+      }
       const verification = verify(repoRoot, snippetPath, ledger, problems);
       if (!verification) continue;
       const snippet = extractSnippet({
@@ -88,27 +123,65 @@ export function buildCorpus(repoRoot: string): BuildResult {
     }
   }
 
+  const frameworksRoot = join(repoRoot, "frameworks");
+  for (const framework of listDirectories(frameworksRoot)) {
+    if (!isFrameworkId(framework)) {
+      problems.push(`frameworks/${framework}/ は、コネクタがまだ知らないフレームワークです。connector/src/types.ts の FRAMEWORK_IDS、build-corpus.ts の FRAMEWORK_INFO、src/search/query.ts の呼び名に足してください`);
+      continue;
+    }
+    const found: Doc[] = [];
+    for (const name of listDirectories(join(frameworksRoot, framework))) {
+      const sourcePath = `frameworks/${framework}/${name}`;
+      const verification = verify(repoRoot, sourcePath, ledger, problems, "bash scripts/verify.sh --frameworks");
+      if (!verification) continue;
+      const directory = join(repoRoot, sourcePath);
+      const files = listDirectoryFiles(directory).map((path) => ({ path, content: readFileSync(join(directory, path), "utf8") }));
+      const example = extractFramework({ framework, name, files, sourcePath, verification });
+      problems.push(...example.problems);
+      if (example.doc) found.push(example.doc);
+    }
+    if (found.length === 0) continue;
+    docs.push(...found);
+    infos.push({
+      id: framework,
+      ...FRAMEWORK_INFO[framework],
+      version: [...new Set(found.map((doc) => doc.version))].join("、"),
+      run: "npm ci && npm run verify",
+      runNote: "例のディレクトリの中で実行する",
+    });
+  }
+
   const seen = new Set<string>();
   for (const doc of docs) {
     if (seen.has(doc.id)) problems.push(`ID が重複しています: ${doc.id}（${doc.sourcePath}:${doc.startLine}）`);
     seen.add(doc.id);
   }
 
-  for (const language of LANGUAGE_IDS) {
-    const termsPath = `languages/${language}/${SEARCH_TERMS_FILE}`;
+  for (const subject of [...LANGUAGE_IDS, ...FRAMEWORK_IDS]) {
+    const termsPath = searchTermsPath(subject);
     if (!existsSync(join(repoRoot, termsPath))) continue;
-    attachSearchTerms(readFileSync(join(repoRoot, termsPath), "utf8"), termsPath, language, docs, problems);
+    attachSearchTerms(readFileSync(join(repoRoot, termsPath), "utf8"), termsPath, subject, docs, problems);
   }
   for (const doc of docs) {
     const isWholeFile = doc.kind === "basics" && !doc.codeIsExcerpt;
     if (!isWholeFile && doc.searchTerms.length < MIN_SEARCH_TERMS) {
-      problems.push(`${doc.id} の「探すときの言葉」が足りません。languages/${doc.language}/${SEARCH_TERMS_FILE} に ${MIN_SEARCH_TERMS} 個以上書いてください`);
+      problems.push(`${doc.id} の「探すときの言葉」が足りません。${searchTermsPath(doc.language)} に ${MIN_SEARCH_TERMS} 個以上書いてください`);
     }
   }
 
   docs.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const languages = infos.map((info) => ({ ...info, counts: countByKind(docs.filter((doc) => doc.language === info.id)) }));
   return { corpus: { schemaVersion: 1, languages, docs }, problems };
+}
+
+function searchTermsPath(subject: SubjectId): string {
+  return `${isFrameworkId(subject) ? "frameworks" : "languages"}/${subject}/${SEARCH_TERMS_FILE}`;
+}
+
+/** 直下のディレクトリの名前を、名前の順に返す。親が無ければ空。 */
+function listDirectories(root: string): string[] {
+  if (!existsSync(root)) return [];
+  return readdirSync(root).filter((entry) => statSync(join(root, entry)).isDirectory()).sort();
 }
 
 /**
@@ -142,15 +215,15 @@ function attachSearchTerms(json: string, path: string, language: string, docs: D
   }
 }
 
-/** 今のファイル内容が検証台帳の記録と一致するか確かめる。一致しなければ problems に入れて null を返す。 */
-function verify(repoRoot: string, path: string, ledger: Ledger, problems: string[]): Verification | null {
+/** 今の内容（フレームワークの例はディレクトリ全体）が検証台帳の記録と一致するか確かめる。一致しなければ problems に入れて null を返す。 */
+function verify(repoRoot: string, path: string, ledger: Ledger, problems: string[], command = "bash scripts/verify.sh"): Verification | null {
   const entry = ledger.files[path];
   if (!entry) {
-    problems.push(`${path} は未検証です。bash scripts/verify.sh を実行してください`);
+    problems.push(`${path} は未検証です。${command} を実行してください`);
     return null;
   }
-  if (entry.sha256 !== sha256Hex(readFileSync(join(repoRoot, path)))) {
-    problems.push(`${path} は検証したあとに変更されています。bash scripts/verify.sh を実行してください`);
+  if (entry.sha256 !== hashPath(join(repoRoot, path))) {
+    problems.push(`${path} は検証したあとに変更されています。${command} を実行してください`);
     return null;
   }
   return entry;

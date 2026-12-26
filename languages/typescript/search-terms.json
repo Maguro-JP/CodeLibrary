@@ -195,5 +195,15 @@
     "スキーマバリデーション",
     "type erasure",
     "runtime validation"
+  ],
+  "typescript/snippet/satisfies-exhaustive": [
+    "satisfies operator",
+    "satisfies と型注釈の違い",
+    "switch の case の書き忘れを検出する",
+    "assertNever で網羅性を確かめる",
+    "設定オブジェクトのキーの書き忘れをエラーにする",
+    "exhaustive check with never",
+    "as const satisfies",
+    "種類ごとの処理を表で持つ"
   ]
 }
