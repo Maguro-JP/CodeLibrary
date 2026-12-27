@@ -206,5 +206,15 @@
     "Maybe 型 / Option 型",
     "return empty instead of null",
     "見つからなかった場合の戻り値"
+  ],
+  "java/snippet/token-bucket": [
+    "API の呼び出し回数を1秒あたりで制限したい",
+    "rate limiter token bucket",
+    "スロットリング",
+    "429 Too Many Requests の Retry-After を計算する",
+    "連打されても一定の回数しか通さない",
+    "AtomicReference の compareAndSet で値を丸ごと差し替える",
+    "流量制限",
+    "バースト（瞬間的な集中）を許しつつ平均を抑える"
   ]
 }
