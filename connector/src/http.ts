@@ -5,6 +5,7 @@
  */
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { defaultEngine } from "./corpus.ts";
+import { limitBody } from "./limit.ts";
 import { createServerFor } from "./server.ts";
 
-export const handler = createMcpHandler(() => createServerFor(defaultEngine));
+export const handler = limitBody(createMcpHandler(() => createServerFor(defaultEngine)));
