@@ -9,7 +9,7 @@ const engine = createEngine({ schemaVersion: 1, languages: [], docs: [] });
 const handler = limitBody(createMcpHandler(() => createServerFor(engine)));
 const HEADERS = { "content-type": "application/json", accept: "application/json, text/event-stream" };
 
-function post(body: BodyInit, extra: Record<string, string> = {}): Request {
+function post(body: string | ReadableStream<Uint8Array>, extra: Record<string, string> = {}): Request {
   return new Request("https://example.test/mcp", { method: "POST", headers: { ...HEADERS, ...extra }, body, duplex: "half" } as RequestInit);
 }
 
