@@ -81,6 +81,11 @@
       "verifiedAt": "2026-12-01",
       "toolchain": "go version go1.24.7 linux/amd64"
     },
+    "snippets/java/token-bucket.java": {
+      "sha256": "003e2a66dcca90d90a8083505ac3e866610e9bfc6146764e8edbe17bacb13703",
+      "verifiedAt": "2026-12-28",
+      "toolchain": "openjdk version \"21.0.13.1\" 2026-11-17"
+    },
     "snippets/javascript/sync-plan.mjs": {
       "sha256": "a26748b82384f29f49ae5a93b96cd225e1011b78fc74897f1f326da3bab77bd9",
       "verifiedAt": "2026-12-23",

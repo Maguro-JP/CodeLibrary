@@ -7,3 +7,5 @@
 ^20 ドル$
 # スニペットのファイル名
 path:snippets/sql/running-total-per-group.sql
+# 検証台帳に載る Java の版（アドレスではない）
+^21\.0\.13\.1$
